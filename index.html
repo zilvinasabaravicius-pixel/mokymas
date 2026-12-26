@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lygtys ir nelygybės · 8 klasė</title>
+<style>
+  :root{
+    --bg:#0e1220; --card:#171d31; --card2:#1e2742; --line:#2b3657;
+    --text:#eef1fa; --muted:#9aa6c7; --accent:#b8e62e; --accent2:#4cc9f0;
+    --bad:#ff6b6b; --good:#51d88a; --warn:#ffb84d; --radius:18px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  body{margin:0; background:radial-gradient(900px 500px at 85% -10%, #23305c 0%, var(--bg) 55%);
+       color:var(--text); font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+       font-size:17px; line-height:1.55}
+  .wrap{max-width:720px; margin:0 auto; padding:20px 16px 64px}
+  header .kicker{color:var(--accent); font-weight:700; letter-spacing:.14em; font-size:12px; text-transform:uppercase}
+  h1{font-size:34px; line-height:1.15; margin:6px 0 8px}
+  .sub{color:var(--muted); margin:0 0 18px}
+  .status{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px}
+  .chip{background:var(--card); border:1px solid var(--line); border-radius:999px;
+        padding:7px 13px; font-size:14px; color:var(--muted)}
+  .chip b{color:var(--text)}
+  .chip.done{border-color:var(--good); color:var(--good)}
+  .chip.done b{color:var(--good)}
+  nav{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:20px; position:sticky; top:10px; z-index:5}
+  nav button{background:var(--card); color:var(--muted); border:1px solid var(--line);
+             border-radius:14px; padding:12px 4px; font-size:14px; font-weight:700; cursor:pointer}
+  nav button.active{background:var(--accent); color:#141a05; border-color:var(--accent)}
+  section{display:none}
+  section.active{display:block; animation:fade .25s ease}
+  @keyframes fade{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+        padding:22px; margin-bottom:16px}
+  .card h2{margin:0 0 12px; font-size:22px}
+  .card h3{margin:20px 0 8px; font-size:18px; color:var(--accent2)}
+  .card p{margin:0 0 12px}
+  .muted{color:var(--muted)}
+  .formula{background:var(--card2); border:1px solid var(--line); border-radius:14px;
+           padding:16px; text-align:center; font-size:21px; font-weight:700; margin:14px 0;
+           font-variant-numeric:tabular-nums}
+  .steps{margin:12px 0; padding:0; list-style:none}
+  .steps li{background:var(--card2); border-left:4px solid var(--accent2); border-radius:10px;
+            padding:10px 14px; margin-bottom:8px; font-variant-numeric:tabular-nums}
+  .steps li .why{display:block; color:var(--muted); font-size:14px; margin-top:2px}
+  .steps li.final{border-left-color:var(--accent); font-weight:800; font-size:19px}
+  .alert{border:1px solid var(--warn); background:rgba(255,184,77,.08); border-radius:14px; padding:14px 16px; margin:14px 0}
+  .alert b{color:var(--warn)}
+  .rule{display:flex; gap:12px; margin-bottom:12px}
+  .rule .n{flex:0 0 30px; height:30px; border-radius:50%; background:var(--accent); color:#141a05;
+           font-weight:800; display:flex; align-items:center; justify-content:center; margin-top:2px}
+  .qhead{display:flex; justify-content:space-between; align-items:center; color:var(--muted);
+         font-size:14px; font-weight:700; margin-bottom:10px}
+  .tag{color:var(--accent2); text-transform:uppercase; letter-spacing:.08em; font-size:12px}
+  .question{font-size:21px; font-weight:700; margin:0 0 18px; font-variant-numeric:tabular-nums}
+  .options{display:grid; gap:10px}
+  .options button{background:var(--card2); color:var(--text); border:1.5px solid var(--line);
+                  border-radius:14px; padding:15px 16px; font-size:18px; font-weight:600;
+                  text-align:left; cursor:pointer; font-variant-numeric:tabular-nums}
+  .options button:active{transform:scale(.99)}
+  .options button.correct{border-color:var(--good); background:rgba(81,216,138,.13)}
+  .options button.wrong{border-color:var(--bad); background:rgba(255,107,107,.12); opacity:.75}
+  .options button:disabled{cursor:default}
+  .feedback{margin-top:16px; border-radius:14px; padding:14px 16px; display:none}
+  .feedback.show{display:block}
+  .feedback.good{background:rgba(81,216,138,.1); border:1px solid var(--good)}
+  .feedback.hint{background:rgba(255,184,77,.09); border:1px solid var(--warn)}
+  .feedback.bad{background:rgba(255,107,107,.09); border:1px solid var(--bad)}
+  .feedback .steps li{background:rgba(0,0,0,.18)}
+  .why-not{color:var(--muted); font-size:15px; margin-top:10px}
+  .btn{display:inline-block; background:var(--accent); color:#141a05; border:none; border-radius:14px;
+       padding:14px 22px; font-size:16px; font-weight:800; cursor:pointer; margin-top:16px}
+  .btn.secondary{background:transparent; color:var(--accent2); border:1.5px solid var(--accent2)}
+  .bar{height:8px; background:var(--card2); border-radius:99px; overflow:hidden; margin-bottom:18px}
+  .bar i{display:block; height:100%; background:var(--accent); border-radius:99px; transition:width .35s ease}
+  .result-score{font-size:52px; font-weight:900; text-align:center; margin:8px 0}
+  .result-score.pass{color:var(--good)} .result-score.fail{color:var(--warn)}
+  .center{text-align:center}
+  ul.weak{margin:8px 0; padding-left:20px}
+  .reset{background:none; border:none; color:var(--muted); text-decoration:underline; font-size:13px; cursor:pointer; padding:0}
+  footer{color:var(--muted); font-size:13px; text-align:center; margin-top:28px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">Matematika · 8 klasė · Stojamasis į gimnaziją</div>
+    <h1>Lygtys ir nelygybės</h1>
+    <p class="sub">Reiškiniai su lygtimis ir nelygybėmis – pagal Vilniaus licėjaus stojamojo egzamino programą.
+    Tikslas: ne atspėti atsakymą, o mokėti jį gauti žingsnis po žingsnio.</p>
+    <div class="status" id="status"></div>
+  </header>
+
+  <nav id="nav">
+    <button data-sec="teorija" class="active">1. Teorija</button>
+    <button data-sec="vedamas">2. Pavyzdys</button>
+    <button data-sec="praktika">3. Praktika</button>
+    <button data-sec="patikrinimas">4. Patikrinimas</button>
+  </nav>
+
+  <!-- ============ 1. TEORIJA ============ -->
+  <section id="teorija" class="active">
+    <div class="card">
+      <h2>Kas yra tiesinė lygtis?</h2>
+      <p>Tiesinė lygtis – tai lygybė su vienu nežinomuoju <b>x</b>, kuris nėra keliamas laipsniu:</p>
+      <div class="formula">a·x + b = c</div>
+      <p>Spręsti – reiškia palikti <b>x</b> vieną vienoje pusėje. Įsivaizduok svarstykles:
+      ką padarai vienai pusei, tą patį turi padaryti ir kitai – tada lygybė išlieka.</p>
+
+      <h3>Trys pagrindiniai veiksmai</h3>
+      <div class="rule"><div class="n">1</div><div><b>Perkėlimas.</b> Narį galima perkelti į kitą pusę,
+        pakeitus jo ženklą į priešingą. <span class="muted">x + 7 = 15 → x = 15 − 7.</span></div></div>
+      <div class="rule"><div class="n">2</div><div><b>Surinkimas.</b> Narius su x laikyk vienoje pusėje,
+        skaičius – kitoje. <span class="muted">5x − 3 = 2x + 12 → 5x − 2x = 12 + 3.</span></div></div>
+      <div class="rule"><div class="n">3</div><div><b>Dalyba.</b> Pabaigoje abi puses padalyk iš skaičiaus
+        prie x. <span class="muted">3x = 21 → x = 21 : 3 = 7.</span></div></div>
+
+      <h3>Išspręstas pavyzdys</h3>
+      <div class="formula">3x − 5 = 16</div>
+      <ol class="steps">
+        <li>3x = 16 + 5<span class="why">−5 perkeliame į dešinę, ženklas tampa +5</span></li>
+        <li>3x = 21<span class="why">sudedame skaičius</span></li>
+        <li>x = 21 : 3<span class="why">abi puses dalijame iš 3</span></li>
+        <li class="final">x = 7<span class="why">Patikra: 3·7 − 5 = 21 − 5 = 16 ✓</span></li>
+      </ol>
+      <p class="muted">Patikra įstatant atsakymą į pradinę lygtį užtrunka 10 sekundžių ir pagauna
+      beveik visas klaidas. Stojamajame tai verta.</p>
+    </div>
+
+    <div class="card">
+      <h2>Nelygybės: beveik tas pats, bet vienas spąstai</h2>
+      <p>Nelygybė (su ženklais &lt;, &gt;, ≤, ≥) sprendžiama lygiai taip pat kaip lygtis –
+      perkeliame narius, dalijame. Atsakymas yra ne vienas skaičius, o <b>visų skaičių intervalas</b>.</p>
+      <div class="alert"><b>⚠️ Svarbiausia taisyklė:</b> dauginant arba dalijant abi nelygybės puses
+        iš <b>neigiamo</b> skaičiaus, nelygybės ženklas <b>apsiverčia</b>: &gt; tampa &lt;, ≤ tampa ≥.
+        Tai dažniausia klaida stojamajame.</div>
+      <div class="formula">−2x + 3 &gt; 9</div>
+      <ol class="steps">
+        <li>−2x &gt; 9 − 3<span class="why">+3 perkeliame į dešinę</span></li>
+        <li>−2x &gt; 6<span class="why">sudedame</span></li>
+        <li>x &lt; 6 : (−2)<span class="why">dalijame iš −2, todėl ženklas apsiverčia: &gt; → &lt;</span></li>
+        <li class="final">x &lt; −3<span class="why">Patikra: x = −4 → −2·(−4) + 3 = 11 &gt; 9 ✓; x = 0 → 3 &gt; 9 ✗</span></li>
+      </ol>
+      <button class="btn" onclick="go('vedamas')">Supratau – einam prie pavyzdžio →</button>
+    </div>
+  </section>
+
+  <!-- ============ 2. VEDAMAS PAVYZDYS ============ -->
+  <section id="vedamas">
+    <div class="card">
+      <h2>Vedamas pavyzdys</h2>
+      <p class="muted">Išspręsk pats: kiekviename žingsnyje pasirink, ką daryti toliau.
+      Suklydus – nieko baisaus, bandyk dar kartą.</p>
+      <div class="formula" id="guided-eq">4x + 6 = 2x + 18</div>
+      <ol class="steps" id="guided-done"></ol>
+      <p class="question" id="guided-q"></p>
+      <div class="options" id="guided-options"></div>
+      <div class="feedback" id="guided-feedback"></div>
+      <div id="guided-end"></div>
+    </div>
+  </section>
+
+  <!-- ============ 3. PRAKTIKA ============ -->
+  <section id="praktika">
+    <div class="bar"><i id="practice-bar" style="width:0%"></i></div>
+    <div class="card" id="practice-card"></div>
+  </section>
+
+  <!-- ============ 4. PATIKRINIMAS ============ -->
+  <section id="patikrinimas">
+    <div class="bar"><i id="check-bar" style="width:0%"></i></div>
+    <div class="card" id="check-card"></div>
+  </section>
+
+  <footer>
+    Pažanga saugoma šiame įrenginyje. <button class="reset" onclick="resetAll()">Ištrinti pažangą</button>
+  </footer>
+</div>
+
+<script>
+"use strict";
+/* ---------- Duomenys (visi atsakymai patikrinti skaičiuojant) ---------- */
+const PRACTICE = [
+ {tag:"Tiesinė lygtis", q:"2x + 7 = 15. Kam lygus x?",
+  options:["x = 3","x = 4","x = 5","x = 11"], answer:1,
+  hint:"Pirma atsikratyk +7: perkelk jį į dešinę pusę su priešingu ženklu.",
+  steps:["2x = 15 − 7","2x = 8","x = 8 : 2 = 4"],
+  why:"x = 11 gaunama pamiršus padalyti iš 2 (15 − 7 = 8, o ne 11 – čia dar ir atimta klaidingai). Įstačius x = 3 gaunama 13, x = 5 – 17, nė vienas neduoda 15."},
+ {tag:"x abiejose pusėse", q:"5x − 3 = 2x + 12. Kam lygus x?",
+  options:["x = 3","x = 5","x = 9","x = 15"], answer:1,
+  hint:"Surink x kairėje, skaičius dešinėje: 5x − 2x = 12 + 3.",
+  steps:["5x − 2x = 12 + 3","3x = 15","x = 15 : 3 = 5"],
+  why:"x = 15 – tai 3x reikšmė, pamiršta padalyti iš 3. x = 3 gaunama perkėlus −3 nekeičiant ženklo (12 − 3 = 9, 9 : 3 = 3)."},
+ {tag:"Skliaustai", q:"3(x − 2) = 12. Kam lygus x?",
+  options:["x = 2","x = 4","x = 6","x = 10"], answer:2,
+  hint:"Du keliai: atskliausti (3x − 6 = 12) arba abi puses padalyti iš 3.",
+  steps:["x − 2 = 12 : 3","x − 2 = 4","x = 4 + 2 = 6"],
+  why:"x = 4 gaunama sustojus ties x − 2 = 4 ir pamiršus pridėti 2. x = 2 – perkėlus −2 su klaidingu ženklu (4 − 2)."},
+ {tag:"Trupmena", q:"x/3 + 2 = 6. Kam lygus x?",
+  options:["x = 4","x = 8","x = 12","x = 24"], answer:2,
+  hint:"Pirma perkelk +2, tada abi puses padaugink iš 3.",
+  steps:["x/3 = 6 − 2","x/3 = 4","x = 4 · 3 = 12"],
+  why:"x = 4 – tai x/3 reikšmė, pamiršta padauginti iš 3. x = 24 gaunama neperkėlus +2 (6 · 3 + 2 · 3)."},
+ {tag:"Nelygybė · ženklas", q:"−4x > 20. Kokie x tinka?",
+  options:["x > −5","x < 5","x < −5","x > 5"], answer:2,
+  hint:"Dalijame iš −4 – neigiamo skaičiaus. Kas atsitinka nelygybės ženklui?",
+  steps:["x < 20 : (−4)","x < −5"],
+  why:"x > −5 gaunama pamiršus apversti ženklą dalijant iš neigiamo. Patikra: x = −6 → −4·(−6) = 24 > 20 ✓, o x = 0 → 0 > 20 ✗."},
+ {tag:"Nelygybė", q:"2x − 5 ≤ 9. Kokie x tinka?",
+  options:["x ≤ 2","x ≤ 7","x ≥ 7","x < 7"], answer:1,
+  hint:"Perkelk −5 į dešinę, tada padalyk iš 2. Ženklas nesikeičia – dalijame iš teigiamo.",
+  steps:["2x ≤ 9 + 5","2x ≤ 14","x ≤ 7"],
+  why:"x < 7 beveik teisinga, bet x = 7 irgi tinka: 2·7 − 5 = 9 ≤ 9. Todėl ≤, o ne <. x ≤ 2 gaunama perkėlus −5 nekeičiant ženklo."},
+ {tag:"Tekstinis uždavinys", q:"Stačiakampio perimetras 34 cm. Ilgis 3 cm didesnis už plotį. Koks plotis?",
+  options:["5 cm","7 cm","10 cm","14 cm"], answer:1,
+  hint:"Plotį pažymėk x, tada ilgis yra x + 3. Perimetras: 2(x + x + 3) = 34.",
+  steps:["2(2x + 3) = 34","2x + 3 = 17","2x = 14","x = 7 cm (ilgis 10 cm)"],
+  why:"10 cm – tai ilgis, o klausiama pločio. Patikra: 2·(7 + 10) = 34 ✓. 14 cm gaunama pamiršus, kad perimetras yra dviejų ilgių ir dviejų pločių suma."},
+ {tag:"Tekstinis uždavinys", q:"Skaičių padidinus 3 kartus ir atėmus 5, gaunama 25. Koks tai skaičius?",
+  options:["6","10","15","90"], answer:1,
+  hint:"Skaičių pažymėk x ir užrašyk sąlygą lygtimi: 3x − 5 = 25.",
+  steps:["3x − 5 = 25","3x = 30","x = 10"],
+  why:"Patikra: 3·10 − 5 = 25 ✓. 90 gaunama veiksmus atliekant atvirkščia tvarka (25 · 3 + 5), o 6 – atėmus 5 prieš dauginant."},
+ {tag:"Neigiamas koeficientas", q:"7 − 2x = 1. Kam lygus x?",
+  options:["x = −3","x = 3","x = 4","x = −4"], answer:1,
+  hint:"Perkelk 7 į dešinę: −2x = 1 − 7. Tada dalyk iš −2.",
+  steps:["−2x = 1 − 7","−2x = −6","x = (−6) : (−2) = 3"],
+  why:"x = −3 gaunama pametus minusą dalijant −6 iš −2. Patikra: 7 − 2·3 = 1 ✓, o 7 − 2·(−3) = 13."},
+ {tag:"Nelygybė · x abiejose pusėse", q:"3x + 4 < x + 10. Kokie x tinka?",
+  options:["x < 3","x > 3","x < 7","x < 2"], answer:0,
+  hint:"Surink x kairėje: 3x − x < 10 − 4.",
+  steps:["3x − x < 10 − 4","2x < 6","x < 3"],
+  why:"x < 7 gaunama pamiršus padalyti iš 2. Patikra: x = 2 → 10 < 12 ✓; x = 4 → 16 < 14 ✗, todėl x > 3 netinka."}
+];
+
+const CHECK = [
+ {tag:"Tiesinė lygtis", q:"6x − 4 = 20. Kam lygus x?",
+  options:["x = 3","x = 4","x = 6","x = 16"], answer:1,
+  steps:["6x = 20 + 4","6x = 24","x = 4"]},
+ {tag:"Skliaustai ir x abiejose pusėse", q:"2(x + 5) = 3x − 1. Kam lygus x?",
+  options:["x = 9","x = 11","x = −11","x = 5"], answer:1,
+  steps:["2x + 10 = 3x − 1","10 + 1 = 3x − 2x","x = 11"]},
+ {tag:"Nelygybė · ženklas", q:"−3x ≤ 12. Kokie x tinka?",
+  options:["x ≤ −4","x ≥ −4","x ≥ 4","x ≤ 4"], answer:1,
+  steps:["x ≥ 12 : (−3)","x ≥ −4"]},
+ {tag:"Tekstinis uždavinys", q:"Dviejų seserų amžių suma 27 metai, viena 3 metais vyresnė. Kiek metų jaunesnei?",
+  options:["12","15","9","13,5"], answer:0,
+  steps:["x + (x + 3) = 27","2x = 24","x = 12 (vyresnei 15)"]},
+ {tag:"Nelygybė · neigiamas x", q:"5 − x > 2. Kokie x tinka?",
+  options:["x < 3","x > 3","x < −3","x > −3"], answer:0,
+  steps:["−x > 2 − 5","−x > −3","x < 3"]}
+];
+
+const GUIDED = [
+ {q:"1 žingsnis. Ką daryti pirmiausia?",
+  options:["Iš abiejų pusių atimti 2x","Iš abiejų pusių atimti 18","Abi puses padalyti iš 4"],
+  answer:0, line:"4x − 2x + 6 = 18",
+  ok:"Taip – x surenkame vienoje pusėje.",
+  no:"Tikslas – x vienoje pusėje, skaičiai kitoje. Dalijant iš 4 dabar, dešinėje liktų trupmena su x."},
+ {q:"2 žingsnis. Gavome 2x + 6 = 18. Kas toliau?",
+  options:["Pridėti 6 prie abiejų pusių","Iš abiejų pusių atimti 6","Abi puses padalyti iš 6"],
+  answer:1, line:"2x = 18 − 6 = 12",
+  ok:"Taip – +6 perkeliamas į dešinę kaip −6.",
+  no:"+6 reikia pašalinti iš kairės pusės, todėl iš abiejų pusių atimame 6."},
+ {q:"3 žingsnis. Gavome 2x = 12. Kas toliau?",
+  options:["Iš abiejų pusių atimti 2","Abi puses padalyti iš 2","Abi puses padauginti iš 2"],
+  answer:1, line:"x = 12 : 2 = 6",
+  ok:"Taip – dalijame iš skaičiaus prie x.",
+  no:"2x reiškia 2 · x, todėl atvirkštinis veiksmas yra dalyba iš 2."}
+];
+
+/* ---------- Būsena / localStorage ---------- */
+const KEY = "korepetitorius-lygtys-v1";
+let state = {guidedDone:false, practice:null, check:null};
+try { const s = localStorage.getItem(KEY); if (s) state = Object.assign(state, JSON.parse(s)); } catch(e){}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} renderStatus(); }
+function resetAll(){ state = {guidedDone:false, practice:null, check:null}; save(); location.reload(); }
+
+function renderStatus(){
+  const el = document.getElementById("status");
+  const g = state.guidedDone ? '<span class="chip done">Pavyzdys <b>✓ įveiktas</b></span>'
+                             : '<span class="chip">Pavyzdys <b>dar neįveiktas</b></span>';
+  const p = state.practice ? '<span class="chip '+(state.practice.done?"done":"")+'">Praktika <b>'+
+              state.practice.firstTry+'/'+PRACTICE.length+' iš pirmo karto</b></span>'
+                           : '<span class="chip">Praktika <b>nepradėta</b></span>';
+  const c = state.check ? '<span class="chip '+(state.check.passed?"done":"")+'">Patikrinimas <b>'+
+              state.check.score+'/5 '+(state.check.passed?"✓ išlaikyta":"– dar neišlaikyta")+'</b></span>'
+                        : '<span class="chip">Patikrinimas <b>nepradėtas</b></span>';
+  el.innerHTML = g + p + c;
+}
+
+/* ---------- Navigacija ---------- */
+function go(id){
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("active", s.id === id));
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("active", b.dataset.sec === id));
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+document.querySelectorAll("#nav button").forEach(b => b.addEventListener("click", () => go(b.dataset.sec)));
+
+/* ---------- Vedamas pavyzdys ---------- */
+let gStep = 0;
+function renderGuided(){
+  const doneEl = document.getElementById("guided-done");
+  const qEl = document.getElementById("guided-q");
+  const optEl = document.getElementById("guided-options");
+  const fb = document.getElementById("guided-feedback");
+  const end = document.getElementById("guided-end");
+  fb.className = "feedback"; fb.innerHTML = "";
+  doneEl.innerHTML = GUIDED.slice(0, gStep).map((s,i) =>
+    '<li class="'+(i===GUIDED.length-1?"final":"")+'">'+s.line+'</li>').join("");
+  if (gStep >= GUIDED.length){
+    qEl.textContent = "";
+    optEl.innerHTML = "";
+    end.innerHTML = '<div class="feedback show good"><b>🎉 Išsprendei pats.</b> ' +
+      'Patikra: 4·6 + 6 = 30 ir 2·6 + 18 = 30 ✓</div>' +
+      '<button class="btn" onclick="go(\'praktika\')">Dabar praktika: 10 uždavinių →</button>';
+    if (!state.guidedDone){ state.guidedDone = true; save(); }
+    return;
+  }
+  end.innerHTML = "";
+  const s = GUIDED[gStep];
+  qEl.textContent = s.q;
+  optEl.innerHTML = "";
+  s.options.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.textContent = opt;
+    b.onclick = () => {
+      if (i === s.answer){
+        b.classList.add("correct");
+        optEl.querySelectorAll("button").forEach(x => x.disabled = true);
+        fb.className = "feedback show good";
+        fb.innerHTML = "<b>" + s.ok + "</b><br><button class='btn' onclick='gStep++;renderGuided()'>Kitas žingsnis →</button>";
+      } else {
+        b.classList.add("wrong"); b.disabled = true;
+        fb.className = "feedback show hint";
+        fb.innerHTML = "<b>Ne visai.</b> " + s.no + " Bandyk dar kartą.";
+      }
+    };
+    optEl.appendChild(b);
+  });
+}
+
+/* ---------- Praktika ---------- */
+let pIdx = 0, pFirstTry = 0, pAttempts = 0;
+function startPractice(){ pIdx = 0; pFirstTry = 0; renderPractice(); }
+function renderPractice(){
+  const card = document.getElementById("practice-card");
+  document.getElementById("practice-bar").style.width = (pIdx / PRACTICE.length * 100) + "%";
+  if (pIdx >= PRACTICE.length){
+    document.getElementById("practice-bar").style.width = "100%";
+    state.practice = {done:true, firstTry:pFirstTry}; save();
+    card.innerHTML = '<div class="center"><h2>Praktika baigta</h2>' +
+      '<div class="result-score '+(pFirstTry>=7?"pass":"fail")+'">'+pFirstTry+'/'+PRACTICE.length+'</div>' +
+      '<p class="muted">tiek uždavinių išsprendei iš pirmo bandymo.</p>' +
+      (pFirstTry>=7 ? '<p>Stipru. Eik į patikrinimą – ten be užuominų, kaip egzamine.</p>'
+                    : '<p>Peržiūrėk teoriją ir pabandyk praktiką dar kartą – klaidos čia yra mokymosi dalis.</p>') +
+      '<button class="btn" onclick="go(\'patikrinimas\')">Patikrinimas →</button> ' +
+      '<button class="btn secondary" onclick="startPractice()">Kartoti praktiką</button></div>';
+    return;
+  }
+  pAttempts = 0;
+  const item = PRACTICE[pIdx];
+  card.innerHTML =
+    '<div class="qhead"><span>Uždavinys '+(pIdx+1)+' / '+PRACTICE.length+'</span>' +
+    '<span class="tag">'+item.tag+'</span></div>' +
+    '<p class="question">'+item.q+'</p><div class="options" id="p-options"></div>' +
+    '<div class="feedback" id="p-feedback"></div>';
+  const optEl = document.getElementById("p-options");
+  const fb = document.getElementById("p-feedback");
+  item.options.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.textContent = opt;
+    b.onclick = () => {
+      if (i === item.answer){
+        if (pAttempts === 0) pFirstTry++;
+        b.classList.add("correct");
+        optEl.querySelectorAll("button").forEach(x => x.disabled = true);
+        fb.className = "feedback show good";
+        fb.innerHTML = "<b>✓ Teisingai"+(pAttempts?" – iš antro bandymo":"")+".</b>" +
+          stepsHtml(item.steps) + '<div class="why-not">'+item.why+'</div>' +
+          '<button class="btn" onclick="pIdx++;renderPractice()">Kitas uždavinys →</button>';
+      } else {
+        pAttempts++;
+        b.classList.add("wrong"); b.disabled = true;
+        if (pAttempts === 1){
+          fb.className = "feedback show hint";
+          fb.innerHTML = "<b>💡 Užuomina:</b> " + item.hint + "<br>Bandyk dar kartą.";
+        } else {
+          optEl.querySelectorAll("button").forEach(x => x.disabled = true);
+          optEl.children[item.answer].classList.add("correct");
+          fb.className = "feedback show bad";
+          fb.innerHTML = "<b>Teisingas atsakymas: " + item.options[item.answer] + ".</b> Štai sprendimas:" +
+            stepsHtml(item.steps) + '<div class="why-not">'+item.why+'</div>' +
+            '<button class="btn" onclick="pIdx++;renderPractice()">Supratau, toliau →</button>';
+        }
+      }
+    };
+    optEl.appendChild(b);
+  });
+}
+function stepsHtml(steps){
+  return '<ol class="steps">' + steps.map((s,i) =>
+    '<li class="'+(i===steps.length-1?"final":"")+'">'+s+'</li>').join("") + '</ol>';
+}
+
+/* ---------- Patikrinimas ---------- */
+let cIdx = 0, cAnswers = [];
+function startCheck(){ cIdx = 0; cAnswers = []; renderCheck(); }
+function renderCheck(){
+  const card = document.getElementById("check-card");
+  document.getElementById("check-bar").style.width = (cIdx / CHECK.length * 100) + "%";
+  if (cIdx === 0 && cAnswers.length === 0 && !card.dataset.started){
+    card.innerHTML = '<h2>Patikrinimas</h2><p>5 klausimai, be užuominų – kaip egzamine. ' +
+      'Išlaikyta, jei teisingi bent <b>4 iš 5</b>. Atsakymus ir sprendimus pamatysi pabaigoje.</p>' +
+      '<button class="btn" onclick="document.getElementById(\'check-card\').dataset.started=1;renderCheck()">Pradėti</button>';
+    return;
+  }
+  if (cIdx >= CHECK.length){
+    document.getElementById("check-bar").style.width = "100%";
+    const score = CHECK.reduce((n,item,i) => n + (cAnswers[i] === item.answer ? 1 : 0), 0);
+    const passed = score >= 4;
+    state.check = {score:score, passed:passed}; save();
+    const weak = CHECK.filter((item,i) => cAnswers[i] !== item.answer);
+    let html = '<div class="center"><h2>Rezultatas</h2>' +
+      '<div class="result-score '+(passed?"pass":"fail")+'">'+score+'/5</div>' +
+      '<p>'+(passed ? '🎉 <b>Skyrius išlaikytas.</b> Lygtis ir nelygybes valdai.'
+                    : 'Dar neišlaikyta – reikia bent 4. Tai normalu: peržiūrėk klaidas žemiau, pakartok praktiką ir bandyk vėl.')+'</p></div>';
+    if (weak.length){
+      html += '<h3>Silpnos vietos – į jas atkreipk dėmesį</h3><ul class="weak">' +
+        weak.map(item => '<li><b>'+item.tag+'</b></li>').join("") + '</ul>';
+    }
+    html += '<h3>Klausimų apžvalga</h3>' + CHECK.map((item,i) => {
+      const ok = cAnswers[i] === item.answer;
+      return '<div class="feedback show '+(ok?"good":"bad")+'" style="margin-bottom:10px">' +
+        '<b>'+(ok?"✓":"✗")+' '+item.q+'</b><br>Tavo atsakymas: '+item.options[cAnswers[i]] +
+        (ok ? '' : '<br>Teisingas: <b>'+item.options[item.answer]+'</b>') +
+        stepsHtml(item.steps) + '</div>';
+    }).join("");
+    html += '<button class="btn secondary" onclick="delete document.getElementById(\'check-card\').dataset.started;startCheck()">Bandyt iš naujo</button>';
+    card.innerHTML = html;
+    return;
+  }
+  const item = CHECK[cIdx];
+  card.innerHTML =
+    '<div class="qhead"><span>Klausimas '+(cIdx+1)+' / '+CHECK.length+'</span>' +
+    '<span class="tag">'+item.tag+'</span></div>' +
+    '<p class="question">'+item.q+'</p><div class="options" id="c-options"></div>';
+  const optEl = document.getElementById("c-options");
+  item.options.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.textContent = opt;
+    b.onclick = () => { cAnswers[cIdx] = i; cIdx++; renderCheck(); };
+    optEl.appendChild(b);
+  });
+}
+
+/* ---------- Startas ---------- */
+renderStatus();
+renderGuided();
+renderPractice();
+renderCheck();
+</script>
+</body>
+</html>
