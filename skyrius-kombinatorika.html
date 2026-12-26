@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kombinatorika ir tikimybės · 8 klasė</title>
+<style>
+  :root{
+    --bg:#0e1220; --card:#171d31; --card2:#1e2742; --line:#2b3657;
+    --text:#eef1fa; --muted:#9aa6c7; --accent:#b8e62e; --accent2:#4cc9f0;
+    --bad:#ff6b6b; --good:#51d88a; --warn:#ffb84d; --radius:18px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  body{margin:0; background:radial-gradient(900px 500px at 85% -10%, #23305c 0%, var(--bg) 55%);
+       color:var(--text); font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+       font-size:17px; line-height:1.55}
+  .wrap{max-width:720px; margin:0 auto; padding:20px 16px 64px}
+  header .kicker{color:var(--accent); font-weight:700; letter-spacing:.14em; font-size:12px; text-transform:uppercase}
+  h1{font-size:34px; line-height:1.15; margin:6px 0 8px}
+  .sub{color:var(--muted); margin:0 0 18px}
+  .status{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px}
+  .chip{background:var(--card); border:1px solid var(--line); border-radius:999px;
+        padding:7px 13px; font-size:14px; color:var(--muted)}
+  .chip b{color:var(--text)}
+  .chip.done{border-color:var(--good); color:var(--good)}
+  .chip.done b{color:var(--good)}
+  nav{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:20px; position:sticky; top:10px; z-index:5}
+  nav button{background:var(--card); color:var(--muted); border:1px solid var(--line);
+             border-radius:14px; padding:12px 4px; font-size:14px; font-weight:700; cursor:pointer}
+  nav button.active{background:var(--accent); color:#141a05; border-color:var(--accent)}
+  section{display:none}
+  section.active{display:block; animation:fade .25s ease}
+  @keyframes fade{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+        padding:22px; margin-bottom:16px}
+  .card h2{margin:0 0 12px; font-size:22px}
+  .card h3{margin:20px 0 8px; font-size:18px; color:var(--accent2)}
+  .card p{margin:0 0 12px}
+  .muted{color:var(--muted)}
+  .formula{background:var(--card2); border:1px solid var(--line); border-radius:14px;
+           padding:16px; text-align:center; font-size:21px; font-weight:700; margin:14px 0;
+           font-variant-numeric:tabular-nums}
+  .steps{margin:12px 0; padding:0; list-style:none}
+  .steps li{background:var(--card2); border-left:4px solid var(--accent2); border-radius:10px;
+            padding:10px 14px; margin-bottom:8px; font-variant-numeric:tabular-nums}
+  .steps li .why{display:block; color:var(--muted); font-size:14px; margin-top:2px}
+  .steps li.final{border-left-color:var(--accent); font-weight:800; font-size:19px}
+  .alert{border:1px solid var(--warn); background:rgba(255,184,77,.08); border-radius:14px; padding:14px 16px; margin:14px 0}
+  .alert b{color:var(--warn)}
+  .rule{display:flex; gap:12px; margin-bottom:12px}
+  .rule .n{flex:0 0 30px; height:30px; border-radius:50%; background:var(--accent); color:#141a05;
+           font-weight:800; display:flex; align-items:center; justify-content:center; margin-top:2px}
+  .qhead{display:flex; justify-content:space-between; align-items:center; color:var(--muted);
+         font-size:14px; font-weight:700; margin-bottom:10px}
+  .tag{color:var(--accent2); text-transform:uppercase; letter-spacing:.08em; font-size:12px}
+  .question{font-size:21px; font-weight:700; margin:0 0 18px; font-variant-numeric:tabular-nums}
+  .options{display:grid; gap:10px}
+  .options button{background:var(--card2); color:var(--text); border:1.5px solid var(--line);
+                  border-radius:14px; padding:15px 16px; font-size:18px; font-weight:600;
+                  text-align:left; cursor:pointer; font-variant-numeric:tabular-nums}
+  .options button:active{transform:scale(.99)}
+  .options button.correct{border-color:var(--good); background:rgba(81,216,138,.13)}
+  .options button.wrong{border-color:var(--bad); background:rgba(255,107,107,.12); opacity:.75}
+  .options button:disabled{cursor:default}
+  .feedback{margin-top:16px; border-radius:14px; padding:14px 16px; display:none}
+  .feedback.show{display:block}
+  .feedback.good{background:rgba(81,216,138,.1); border:1px solid var(--good)}
+  .feedback.hint{background:rgba(255,184,77,.09); border:1px solid var(--warn)}
+  .feedback.bad{background:rgba(255,107,107,.09); border:1px solid var(--bad)}
+  .feedback .steps li{background:rgba(0,0,0,.18)}
+  .why-not{color:var(--muted); font-size:15px; margin-top:10px}
+  .btn{display:inline-block; background:var(--accent); color:#141a05; border:none; border-radius:14px;
+       padding:14px 22px; font-size:16px; font-weight:800; cursor:pointer; margin-top:16px}
+  .btn.secondary{background:transparent; color:var(--accent2); border:1.5px solid var(--accent2)}
+  .bar{height:8px; background:var(--card2); border-radius:99px; overflow:hidden; margin-bottom:18px}
+  .bar i{display:block; height:100%; background:var(--accent); border-radius:99px; transition:width .35s ease}
+  .result-score{font-size:52px; font-weight:900; text-align:center; margin:8px 0}
+  .result-score.pass{color:var(--good)} .result-score.fail{color:var(--warn)}
+  .center{text-align:center}
+  ul.weak{margin:8px 0; padding-left:20px}
+  .reset{background:none; border:none; color:var(--muted); text-decoration:underline; font-size:13px; cursor:pointer; padding:0}
+  footer{color:var(--muted); font-size:13px; text-align:center; margin-top:28px}
+  .back{display:inline-block; color:var(--accent2); text-decoration:none; font-weight:700;
+        font-size:15px; margin-bottom:14px; padding:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="index.html">← Pradžia</a>
+    <div class="kicker">Matematika · 8 klasė · Stojamasis į gimnaziją</div>
+    <h1>Kombinatorika ir tikimybės</h1>
+    <p class="sub">Skaičiavimo taisyklės, permutacijos, deriniai ir tikimybė – pagal Vilniaus licėjaus stojamojo egzamino programą. Tikslas: ne atspėti atsakymą, o mokėti jį gauti žingsnis po žingsnio.</p>
+    <div class="status" id="status"></div>
+  </header>
+
+  <nav id="nav">
+    <button data-sec="teorija" class="active">1. Teorija</button>
+    <button data-sec="vedamas">2. Pavyzdys</button>
+    <button data-sec="praktika">3. Praktika</button>
+    <button data-sec="patikrinimas">4. Patikrinimas</button>
+  </nav>
+
+  <!-- ============ 1. TEORIJA ============ -->
+  <section id="teorija" class="active">
+    <div class="card">
+      <h2>Dvi skaičiavimo taisyklės</h2>
+      <p>Beveik visi kombinatorikos uždaviniai prasideda vienu klausimu:
+      renkuosi <b>„arba“</b> ar <b>„ir … ir“</b>?</p>
+      <div class="rule"><div class="n">1</div><div><b>Sudėties taisyklė (arba).</b> Jei renkuosi vieną daiktą
+        iš vienos <i>arba</i> kitos grupės – būdų skaičiai sudedami.
+        <span class="muted">Nuvykti galima 3 autobusais arba 2 traukiniais – iš viso 3 + 2 = 5 būdai.</span></div></div>
+      <div class="rule"><div class="n">2</div><div><b>Daugybos taisyklė (ir … ir).</b> Jei renkuosi
+        ir vieną, ir kitą – būdų skaičiai dauginami.</div></div>
+      <h3>Išspręstas pavyzdys</h3>
+      <div class="formula">3 marškinėliai ir 2 kelnės – kiek derinių?</div>
+      <ol class="steps">
+        <li>Prie kiekvienų marškinėlių tinka 2 kelnės<span class="why">pirmi marškinėliai – 2 deriniai, antri – dar 2, treti – dar 2</span></li>
+        <li class="final">3 · 2 = 6 deriniai</li>
+      </ol>
+      <h3>Permutacijos: kai tvarka svarbi</h3>
+      <p>Keturiąs knygas lentynoje galima išdėstyti: pirmai vietai 4 pasirinkimai, antrai lieka 3,
+      trečiai 2, ketvirtai 1. Iš viso 4 · 3 · 2 · 1 = <b>24 būdai</b>.</p>
+      <div class="alert"><b>⚠️ Pagrindinis klausimas kiekviename uždavinyje:</b> ar tvarka svarbi?
+        „Pirma ir antra vieta“ – svarbi. „Du atstovai“ – nesvarbi, nes pora A ir B yra ta pati kaip B ir A.</div>
+    </div>
+
+    <div class="card">
+      <h2>Deriniai ir tikimybė</h2>
+      <p>Kai tvarka nesvarbi, kiekviena pora suskaičiuojama du kartus – todėl dalijame iš 2.
+      Pavyzdžiui, iš 5 mokinių renkami 2 atstovai:</p>
+      <ol class="steps">
+        <li>Pirmam – 5 pasirinkimai, antram – 4<span class="why">5 · 4 = 20, bet čia tvarka dar svarbi</span></li>
+        <li>Kiekviena pora suskaičiuota 2 kartus<span class="why">pora A–B ir B–A yra tie patys atstovai</span></li>
+        <li class="final">20 : 2 = 10 būdų</li>
+      </ol>
+      <h3>Klasikinė tikimybė</h3>
+      <div class="formula">P = palankūs atvejai / visi atvejai</div>
+      <p>Maišelyje 2 raudoni ir 3 mėlyni kamuoliukai. Tikimybė ištraukti raudoną:
+      palankūs 2, visi 2 + 3 = 5, todėl P = 2/5. Tikimybė visada yra tarp 0 ir 1.</p>
+      <div class="rule"><div class="n">1</div><div><b>Moneta ir kauliukas.</b> Monetos pusės – 2 atvejai,
+        kauliuko sienelės – 6 atvejai. Metant du kartus, atvejai dauginami:
+        du herbai iš eilės – 1/2 · 1/2 = 1/4.</div></div>
+      <div class="rule"><div class="n">2</div><div><b>Be grąžinimo.</b> Ištraukus kamuoliuką ir negrąžinus,
+        antram traukimui kamuoliukų lieka vienu mažiau – keičiasi ir vardiklis.</div></div>
+      <button class="btn" onclick="go('vedamas')">Supratau – einam prie pavyzdžio →</button>
+    </div>
+  </section>
+
+  <!-- ============ 2. VEDAMAS PAVYZDYS ============ -->
+  <section id="vedamas">
+    <div class="card">
+      <h2>Vedamas pavyzdys</h2>
+      <p class="muted">Išspręsk pats: kiekviename žingsnyje pasirink, ką daryti toliau. Suklydus – nieko baisaus, bandyk dar kartą.</p>
+      <div class="formula" id="guided-eq">Iš 6 mokinių renkami 2 atstovai. Tvarka nesvarbi. Kiek būdų?</div>
+      <ol class="steps" id="guided-done"></ol>
+      <p class="question" id="guided-q"></p>
+      <div class="options" id="guided-options"></div>
+      <div class="feedback" id="guided-feedback"></div>
+      <div id="guided-end"></div>
+    </div>
+  </section>
+
+  <!-- ============ 3. PRAKTIKA ============ -->
+  <section id="praktika">
+    <div class="bar"><i id="practice-bar" style="width:0%"></i></div>
+    <div class="card" id="practice-card"></div>
+  </section>
+
+  <!-- ============ 4. PATIKRINIMAS ============ -->
+  <section id="patikrinimas">
+    <div class="bar"><i id="check-bar" style="width:0%"></i></div>
+    <div class="card" id="check-card"></div>
+  </section>
+
+  <footer>
+    Pažanga saugoma šiame įrenginyje. <button class="reset" onclick="resetAll()">Ištrinti pažangą</button>
+  </footer>
+</div>
+
+<script>
+"use strict";
+/* ---------- Duomenys (visi atsakymai patikrinti skaičiuojant) ---------- */
+const PRACTICE = [
+ {
+  "tag": "Daugybos taisyklė",
+  "q": "4 marškinėliai, 3 kelnės ir 2 poros batų. Kiek skirtingų aprangos derinių?",
+  "options": [
+   "9",
+   "24",
+   "12",
+   "18"
+  ],
+  "answer": 1,
+  "hint": "Renkuosi ir marškinėlius, ir kelnes, ir batus – todėl dauginame.",
+  "steps": [
+   "4 · 3 · 2 = 24 deriniai"
+  ],
+  "why": "9 gaunama sudėjus 4 + 3 + 2 – sudėtis tinka tik renkantis „arba“. 12 – pamiršus batus (4 · 3)."
+ },
+ {
+  "tag": "Sudėties taisyklė",
+  "q": "Lentynoje 5 romanai ir 4 detektyvai. Kiek būdų pasirinkti vieną knygą?",
+  "options": [
+   "9",
+   "12",
+   "1",
+   "20"
+  ],
+  "answer": 0,
+  "hint": "Renkuosi vieną knygą: arba romaną, arba detektyvą – todėl sudedame.",
+  "steps": [
+   "5 + 4 = 9 būdai"
+  ],
+  "why": "20 = 5 · 4 būtų, jei imčiau ir romaną, ir detektyvą – po vieną iš kiekvienos grupės."
+ },
+ {
+  "tag": "Permutacijos",
+  "q": "Kiek būdų 4 skirtingas knygas išdėstyti lentynoje eilute?",
+  "options": [
+   "24",
+   "16",
+   "4",
+   "12"
+  ],
+  "answer": 0,
+  "hint": "Pirmai vietai 4 pasirinkimai, antrai lieka 3, trečiai 2, ketvirtai 1.",
+  "steps": [
+   "4 · 3 · 2 · 1 = 24 būdai"
+  ],
+  "why": "12 gaunama sustojus ties 4 · 3. 16 = 4² – čia ne kvadratas, o mažėjantys pasirinkimai."
+ },
+ {
+  "tag": "Tvarka svarbi",
+  "q": "5 bėgikai. Kiek būdų gali pasiskirstyti pirma ir antra vietos?",
+  "options": [
+   "120",
+   "10",
+   "20",
+   "25"
+  ],
+  "answer": 2,
+  "hint": "Pirma vieta ir antra vieta – skirtingi dalykai, tvarka svarbi. Pirmai 5, antrai lieka 4.",
+  "steps": [
+   "5 · 4 = 20 būdų"
+  ],
+  "why": "10 būtų, jei tvarka būtų nesvarbi (dalintume iš 2), bet čia A pirmas ir B pirmas – skirtingi rezultatai. 25 = 5 · 5 leistų tam pačiam bėgikui užimti abi vietas."
+ },
+ {
+  "tag": "Deriniai · rankų paspaudimai",
+  "q": "7 žmonės sveikinasi – kiekvienas su kiekvienu po kartą. Kiek rankų paspaudimų?",
+  "options": [
+   "42",
+   "21",
+   "28",
+   "14"
+  ],
+  "answer": 1,
+  "hint": "Kiekvienas iš 7 spaudžia ranką 6 kitiems, bet kiekvienas paspaudimas suskaičiuojamas du kartus.",
+  "steps": [
+   "7 · 6 = 42",
+   "42 : 2 = 21 paspaudimas"
+  ],
+  "why": "42 – pamiršus, kad paspaudimas A–B ir B–A yra tas pats. 14 = 7 · 2 čia netinka – kiekvienas sveikina 6 žmones, o ne 2."
+ },
+ {
+  "tag": "Deriniai",
+  "q": "Picai galima rinktis 2 priedus iš 8. Kiek skirtingų picų galima sudaryti?",
+  "options": [
+   "28",
+   "64",
+   "16",
+   "56"
+  ],
+  "answer": 0,
+  "hint": "Pirmam priedui 8, antram 7 pasirinkimai, bet priedų tvarka picos nekeičia – dalyk iš 2.",
+  "steps": [
+   "8 · 7 = 56",
+   "56 : 2 = 28 picos"
+  ],
+  "why": "56 – suskaičiavus kiekvieną porą du kartus. 64 = 8 · 8 leistų tą patį priedą rinktis du kartus."
+ },
+ {
+  "tag": "Tikimybė · kamuoliukai",
+  "q": "Maišelyje 3 raudoni ir 5 mėlyni kamuoliukai. Kokia tikimybė ištraukti raudoną?",
+  "options": [
+   "3/5",
+   "3/8",
+   "5/8",
+   "1/3"
+  ],
+  "answer": 1,
+  "hint": "Palankūs atvejai – 3 raudoni. Visi atvejai – 3 + 5 = 8 kamuoliukai.",
+  "steps": [
+   "Visi: 3 + 5 = 8",
+   "P = 3/8"
+  ],
+  "why": "3/5 gaunama raudonus palyginus su mėlynais, o reikia su visais. 5/8 – tai tikimybė ištraukti mėlyną."
+ },
+ {
+  "tag": "Tikimybė · moneta",
+  "q": "Moneta metama du kartus. Kokia tikimybė, kad abu kartus iškris herbas?",
+  "options": [
+   "3/4",
+   "1/2",
+   "1/3",
+   "1/4"
+  ],
+  "answer": 3,
+  "hint": "Visi atvejai: herbas–herbas, herbas–skaičius, skaičius–herbas, skaičius–skaičius. Kiek iš jų palankūs?",
+  "steps": [
+   "Visi atvejai: 2 · 2 = 4",
+   "Palankus tik 1",
+   "P = 1/4"
+  ],
+  "why": "1/3 gaunama atvejus „herbas–skaičius“ ir „skaičius–herbas“ laikant vienu, bet jie vienodai galimi kaip ir kiti. 3/4 – tikimybė, kad herbas iškris bent kartą."
+ },
+ {
+  "tag": "Tikimybė · kauliukas",
+  "q": "Metamas kauliukas. Kokia tikimybė, kad iškris daugiau nei 4?",
+  "options": [
+   "1/2",
+   "2/3",
+   "1/6",
+   "1/3"
+  ],
+  "answer": 3,
+  "hint": "Daugiau nei 4 – tai 5 arba 6. Kiek tai atvejų iš 6?",
+  "steps": [
+   "Palankūs: 5 ir 6 – 2 atvejai",
+   "P = 2/6 = 1/3"
+  ],
+  "why": "1/6 – tik vienas skaičius (pavyzdžiui, tik 6). 2/3 būtų tikimybė iškristi 4 arba mažiau."
+ },
+ {
+  "tag": "Tikimybė · du kauliukai",
+  "q": "Metami du kauliukai. Kokia tikimybė, kad akučių suma bus 7?",
+  "options": [
+   "1/11",
+   "1/6",
+   "1/2",
+   "1/36"
+  ],
+  "answer": 1,
+  "hint": "Visi atvejai: 6 · 6 = 36. Sumą 7 duoda poros: 1+6, 2+5, 3+4 ir atvirkščios.",
+  "steps": [
+   "Palankios poros: (1,6), (2,5), (3,4), (4,3), (5,2), (6,1) – 6 poros",
+   "P = 6/36 = 1/6"
+  ],
+  "why": "1/11 gaunama galvojant, kad sumos nuo 2 iki 12 (11 sumų) vienodai tikėtinos – bet suma 7 turi daugiausiai porų. 1/36 – tik viena konkreti pora."
+ }
+];
+
+const CHECK = [
+ {
+  "tag": "Daugybos taisyklė",
+  "q": "Valgiaraštyje 3 sriubos, 4 pagrindiniai patiekalai ir 2 desertai. Kiek skirtingų pietų (po vieną iš kiekvieno)?",
+  "options": [
+   "24",
+   "12",
+   "18",
+   "9"
+  ],
+  "answer": 0,
+  "steps": [
+   "3 · 4 · 2 = 24 pietų variantai"
+  ]
+ },
+ {
+  "tag": "Permutacijos",
+  "q": "Kiek būdų 5 mokiniai gali sustoti eilute?",
+  "options": [
+   "5",
+   "25",
+   "120",
+   "20"
+  ],
+  "answer": 2,
+  "steps": [
+   "5 · 4 · 3 · 2 · 1 = 120 būdų"
+  ]
+ },
+ {
+  "tag": "Deriniai",
+  "q": "Iš 9 mokinių renkami 2 atstovai. Kiek būdų?",
+  "options": [
+   "72",
+   "36",
+   "18",
+   "81"
+  ],
+  "answer": 1,
+  "steps": [
+   "9 · 8 = 72",
+   "Tvarka nesvarbi, dalijame iš 2: 72 : 2 = 36 būdai"
+  ]
+ },
+ {
+  "tag": "Tikimybė · kamuoliukai",
+  "q": "Maišelyje 4 žali ir 6 geltoni kamuoliukai. Kokia tikimybė ištraukti žalią?",
+  "options": [
+   "2/5",
+   "1/4",
+   "2/3",
+   "3/5"
+  ],
+  "answer": 0,
+  "steps": [
+   "Visi: 4 + 6 = 10",
+   "P = 4/10 = 2/5"
+  ]
+ },
+ {
+  "tag": "Tikimybė · be grąžinimo",
+  "q": "Maišelyje 3 raudoni ir 2 mėlyni kamuoliukai. Traukiami du, negrąžinant. Kokia tikimybė, kad abu raudoni?",
+  "options": [
+   "9/25",
+   "3/10",
+   "2/5",
+   "3/5"
+  ],
+  "answer": 1,
+  "steps": [
+   "Pirmas raudonas: 3/5",
+   "Antras raudonas: lieka 2 raudoni iš 4, t. y. 2/4",
+   "3/5 · 2/4 = 6/20 = 3/10"
+  ]
+ }
+];
+
+const GUIDED = [
+ {
+  "q": "1 žingsnis. Kiek pasirinkimų pirmam atstovui?",
+  "options": [
+   "6",
+   "5",
+   "2"
+  ],
+  "answer": 0,
+  "line": "Pirmam atstovui – 6 pasirinkimai",
+  "ok": "Taip – pirmas gali būti bet kuris iš 6 mokinių.",
+  "no": "Pirmą atstovą galima rinkti iš visų 6 mokinių."
+ },
+ {
+  "q": "2 žingsnis. Kiek pasirinkimų lieka antram atstovui?",
+  "options": [
+   "6",
+   "5",
+   "4"
+  ],
+  "answer": 1,
+  "line": "Antram lieka 5, todėl 6 · 5 = 30 porų su tvarka",
+  "ok": "Taip – vienas mokinys jau pasirinktas, lieka 5.",
+  "no": "Tas pats mokinys negali būti abiem atstovais, todėl lieka 6 − 1 = 5."
+ },
+ {
+  "q": "3 žingsnis. Poros A–B ir B–A – tie patys atstovai ar skirtingi?",
+  "options": [
+   "Skirtingi, atsakymas 30",
+   "Tie patys, todėl 30 : 2 = 15",
+   "Tie patys, todėl 30 − 2 = 28"
+  ],
+  "answer": 1,
+  "line": "Kiekviena pora suskaičiuota 2 kartus: 30 : 2 = 15 būdų",
+  "ok": "Taip – tvarka čia nesvarbi, todėl dalijame iš 2.",
+  "no": "Atstovai A ir B – ta pati pora, nesvarbu, kurį pavadinome pirmu. Kiekviena pora suskaičiuota du kartus, todėl dalijame iš 2."
+ }
+];
+
+/* ---------- Būsena / localStorage ---------- */
+const KEY = "korepetitorius-kombinatorika-v1";
+let state = {guidedDone:false, practice:null, check:null};
+try { const s = localStorage.getItem(KEY); if (s) state = Object.assign(state, JSON.parse(s)); } catch(e){}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} renderStatus(); }
+function resetAll(){ state = {guidedDone:false, practice:null, check:null}; save(); location.reload(); }
+
+function renderStatus(){
+  const el = document.getElementById("status");
+  const g = state.guidedDone ? '<span class="chip done">Pavyzdys <b>✓ įveiktas</b></span>'
+                             : '<span class="chip">Pavyzdys <b>dar neįveiktas</b></span>';
+  const p = state.practice ? '<span class="chip '+(state.practice.done?"done":"")+'">Praktika <b>'+
+              state.practice.firstTry+'/'+PRACTICE.length+' iš pirmo karto</b></span>'
+                           : '<span class="chip">Praktika <b>nepradėta</b></span>';
+  const c = state.check ? '<span class="chip '+(state.check.passed?"done":"")+'">Patikrinimas <b>'+
+              state.check.score+'/5 '+(state.check.passed?"✓ išlaikyta":"– dar neišlaikyta")+'</b></span>'
+                        : '<span class="chip">Patikrinimas <b>nepradėtas</b></span>';
+  el.innerHTML = g + p + c;
+}
+
+/* ---------- Navigacija ---------- */
+function go(id){
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("active", s.id === id));
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("active", b.dataset.sec === id));
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+document.querySelectorAll("#nav button").forEach(b => b.addEventListener("click", () => go(b.dataset.sec)));
+
+/* ---------- Vedamas pavyzdys ---------- */
+let gStep = 0;
+function renderGuided(){
+  const doneEl = document.getElementById("guided-done");
+  const qEl = document.getElementById("guided-q");
+  const optEl = document.getElementById("guided-options");
+  const fb = document.getElementById("guided-feedback");
+  const end = document.getElementById("guided-end");
+  fb.className = "feedback"; fb.innerHTML = "";
+  doneEl.innerHTML = GUIDED.slice(0, gStep).map((s,i) =>
+    '<li class="'+(i===GUIDED.length-1?"final":"")+'">'+s.line+'</li>').join("");
+  if (gStep >= GUIDED.length){
+    qEl.textContent = "";
+    optEl.innerHTML = "";
+    end.innerHTML = '<div class="feedback show good"><b>🎉 Išsprendei pats.</b> ' +
+      'Pagrindinė mintis: jei tvarka nesvarbi, kiekviena pora suskaičiuojama du kartus – todėl dalijame iš 2.</div>' +
+      '<button class="btn" onclick="go(\'praktika\')">Dabar praktika: 10 uždavinių →</button>';
+    if (!state.guidedDone){ state.guidedDone = true; save(); }
+    return;
+  }
+  end.innerHTML = "";
+  const s = GUIDED[gStep];
+  qEl.textContent = s.q;
+  optEl.innerHTML = "";
+  s.options.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.textContent = opt;
+    b.onclick = () => {
+      if (i === s.answer){
+        b.classList.add("correct");
+        optEl.querySelectorAll("button").forEach(x => x.disabled = true);
+        fb.className = "feedback show good";
+        fb.innerHTML = "<b>" + s.ok + "</b><br><button class='btn' onclick='gStep++;renderGuided()'>Kitas žingsnis →</button>";
+      } else {
+        b.classList.add("wrong"); b.disabled = true;
+        fb.className = "feedback show hint";
+        fb.innerHTML = "<b>Ne visai.</b> " + s.no + " Bandyk dar kartą.";
+      }
+    };
+    optEl.appendChild(b);
+  });
+}
+
+/* ---------- Praktika ---------- */
+let pIdx = 0, pFirstTry = 0, pAttempts = 0;
+function startPractice(){ pIdx = 0; pFirstTry = 0; renderPractice(); }
+function renderPractice(){
+  const card = document.getElementById("practice-card");
+  document.getElementById("practice-bar").style.width = (pIdx / PRACTICE.length * 100) + "%";
+  if (pIdx >= PRACTICE.length){
+    document.getElementById("practice-bar").style.width = "100%";
+    state.practice = {done:true, firstTry:pFirstTry}; save();
+    card.innerHTML = '<div class="center"><h2>Praktika baigta</h2>' +
+      '<div class="result-score '+(pFirstTry>=7?"pass":"fail")+'">'+pFirstTry+'/'+PRACTICE.length+'</div>' +
+      '<p class="muted">tiek uždavinių išsprendei iš pirmo bandymo.</p>' +
+      (pFirstTry>=7 ? '<p>Stipru. Eik į patikrinimą – ten be užuominų, kaip egzamine.</p>'
+                    : '<p>Peržiūrėk teoriją ir pabandyk praktiką dar kartą – klaidos čia yra mokymosi dalis.</p>') +
+      '<button class="btn" onclick="go(\'patikrinimas\')">Patikrinimas →</button> ' +
+      '<button class="btn secondary" onclick="startPractice()">Kartoti praktiką</button></div>';
+    return;
+  }
+  pAttempts = 0;
+  const item = PRACTICE[pIdx];
+  card.innerHTML =
+    '<div class="qhead"><span>Uždavinys '+(pIdx+1)+' / '+PRACTICE.length+'</span>' +
+    '<span class="tag">'+item.tag+'</span></div>' +
+    '<p class="question">'+item.q+'</p><div class="options" id="p-options"></div>' +
+    '<div class="feedback" id="p-feedback"></div>';
+  const optEl = document.getElementById("p-options");
+  const fb = document.getElementById("p-feedback");
+  item.options.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.textContent = opt;
+    b.onclick = () => {
+      if (i === item.answer){
+        if (pAttempts === 0) pFirstTry++;
+        b.classList.add("correct");
+        optEl.querySelectorAll("button").forEach(x => x.disabled = true);
+        fb.className = "feedback show good";
+        fb.innerHTML = "<b>✓ Teisingai"+(pAttempts?" – iš antro bandymo":"")+".</b>" +
+          stepsHtml(item.steps) + '<div class="why-not">'+item.why+'</div>' +
+          '<button class="btn" onclick="pIdx++;renderPractice()">Kitas uždavinys →</button>';
+      } else {
+        pAttempts++;
+        b.classList.add("wrong"); b.disabled = true;
+        if (pAttempts === 1){
+          fb.className = "feedback show hint";
+          fb.innerHTML = "<b>💡 Užuomina:</b> " + item.hint + "<br>Bandyk dar kartą.";
+        } else {
+          optEl.querySelectorAll("button").forEach(x => x.disabled = true);
+          optEl.children[item.answer].classList.add("correct");
+          fb.className = "feedback show bad";
+          fb.innerHTML = "<b>Teisingas atsakymas: " + item.options[item.answer] + ".</b> Štai sprendimas:" +
+            stepsHtml(item.steps) + '<div class="why-not">'+item.why+'</div>' +
+            '<button class="btn" onclick="pIdx++;renderPractice()">Supratau, toliau →</button>';
+        }
+      }
+    };
+    optEl.appendChild(b);
+  });
+}
+function stepsHtml(steps){
+  return '<ol class="steps">' + steps.map((s,i) =>
+    '<li class="'+(i===steps.length-1?"final":"")+'">'+s+'</li>').join("") + '</ol>';
+}
+
+/* ---------- Patikrinimas ---------- */
+let cIdx = 0, cAnswers = [];
+function startCheck(){ cIdx = 0; cAnswers = []; renderCheck(); }
+function renderCheck(){
+  const card = document.getElementById("check-card");
+  document.getElementById("check-bar").style.width = (cIdx / CHECK.length * 100) + "%";
+  if (cIdx === 0 && cAnswers.length === 0 && !card.dataset.started){
+    card.innerHTML = '<h2>Patikrinimas</h2><p>5 klausimai, be užuominų – kaip egzamine. ' +
+      'Išlaikyta, jei teisingi bent <b>4 iš 5</b>. Atsakymus ir sprendimus pamatysi pabaigoje.</p>' +
+      '<button class="btn" onclick="document.getElementById(\'check-card\').dataset.started=1;renderCheck()">Pradėti</button>';
+    return;
+  }
+  if (cIdx >= CHECK.length){
+    document.getElementById("check-bar").style.width = "100%";
+    const score = CHECK.reduce((n,item,i) => n + (cAnswers[i] === item.answer ? 1 : 0), 0);
+    const passed = score >= 4;
+    state.check = {score:score, passed:passed}; save();
+    const weak = CHECK.filter((item,i) => cAnswers[i] !== item.answer);
+    let html = '<div class="center"><h2>Rezultatas</h2>' +
+      '<div class="result-score '+(passed?"pass":"fail")+'">'+score+'/5</div>' +
+      '<p>'+(passed ? '🎉 <b>Skyrius išlaikytas.</b> Kombinatoriką ir tikimybes valdai.'
+                    : 'Dar neišlaikyta – reikia bent 4. Tai normalu: peržiūrėk klaidas žemiau, pakartok praktiką ir bandyk vėl.')+'</p></div>';
+    if (weak.length){
+      html += '<h3>Silpnos vietos – į jas atkreipk dėmesį</h3><ul class="weak">' +
+        weak.map(item => '<li><b>'+item.tag+'</b></li>').join("") + '</ul>';
+    }
+    html += '<h3>Klausimų apžvalga</h3>' + CHECK.map((item,i) => {
+      const ok = cAnswers[i] === item.answer;
+      return '<div class="feedback show '+(ok?"good":"bad")+'" style="margin-bottom:10px">' +
+        '<b>'+(ok?"✓":"✗")+' '+item.q+'</b><br>Tavo atsakymas: '+item.options[cAnswers[i]] +
+        (ok ? '' : '<br>Teisingas: <b>'+item.options[item.answer]+'</b>') +
+        stepsHtml(item.steps) + '</div>';
+    }).join("");
+    html += '<button class="btn secondary" onclick="delete document.getElementById(\'check-card\').dataset.started;startCheck()">Bandyt iš naujo</button>';
+    card.innerHTML = html;
+    return;
+  }
+  const item = CHECK[cIdx];
+  card.innerHTML =
+    '<div class="qhead"><span>Klausimas '+(cIdx+1)+' / '+CHECK.length+'</span>' +
+    '<span class="tag">'+item.tag+'</span></div>' +
+    '<p class="question">'+item.q+'</p><div class="options" id="c-options"></div>';
+  const optEl = document.getElementById("c-options");
+  item.options.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.textContent = opt;
+    b.onclick = () => { cAnswers[cIdx] = i; cIdx++; renderCheck(); };
+    optEl.appendChild(b);
+  });
+}
+
+/* ---------- Startas ---------- */
+renderStatus();
+renderGuided();
+renderPractice();
+renderCheck();
+</script>
+</body>
+</html>

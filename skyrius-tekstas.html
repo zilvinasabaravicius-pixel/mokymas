@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teksto suvokimas ir literatūra · Lietuvių kalba · 8 klasė</title>
+<style>
+  :root{
+    --bg:#0e1220; --card:#171d31; --card2:#1e2742; --line:#2b3657;
+    --text:#eef1fa; --muted:#9aa6c7; --accent:#b8e62e; --accent2:#4cc9f0;
+    --bad:#ff6b6b; --good:#51d88a; --warn:#ffb84d; --radius:18px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  body{margin:0; background:radial-gradient(900px 500px at 85% -10%, #23305c 0%, var(--bg) 55%);
+       color:var(--text); font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+       font-size:17px; line-height:1.55}
+  .wrap{max-width:720px; margin:0 auto; padding:20px 16px 64px}
+  header .kicker{color:var(--accent); font-weight:700; letter-spacing:.14em; font-size:12px; text-transform:uppercase}
+  h1{font-size:34px; line-height:1.15; margin:6px 0 8px}
+  .sub{color:var(--muted); margin:0 0 18px}
+  .status{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px}
+  .chip{background:var(--card); border:1px solid var(--line); border-radius:999px;
+        padding:7px 13px; font-size:14px; color:var(--muted)}
+  .chip b{color:var(--text)}
+  .chip.done{border-color:var(--good); color:var(--good)}
+  .chip.done b{color:var(--good)}
+  nav{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:20px; position:sticky; top:10px; z-index:5}
+  nav button{background:var(--card); color:var(--muted); border:1px solid var(--line);
+             border-radius:14px; padding:12px 4px; font-size:14px; font-weight:700; cursor:pointer}
+  nav button.active{background:var(--accent); color:#141a05; border-color:var(--accent)}
+  section{display:none}
+  section.active{display:block; animation:fade .25s ease}
+  @keyframes fade{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+        padding:22px; margin-bottom:16px}
+  .card h2{margin:0 0 12px; font-size:22px}
+  .card h3{margin:20px 0 8px; font-size:18px; color:var(--accent2)}
+  .card p{margin:0 0 12px}
+  .muted{color:var(--muted)}
+  .formula{background:var(--card2); border:1px solid var(--line); border-radius:14px;
+           padding:16px; text-align:center; font-size:20px; font-weight:700; margin:14px 0}
+  .formula.left{text-align:left; font-size:17px; font-weight:600}
+  .hl{color:var(--accent); font-weight:900}
+  .steps{margin:12px 0; padding:0; list-style:none}
+  .steps li{background:var(--card2); border-left:4px solid var(--accent2); border-radius:10px;
+            padding:10px 14px; margin-bottom:8px}
+  .steps li .why{display:block; color:var(--muted); font-size:14px; margin-top:2px}
+  .steps li.final{border-left-color:var(--accent); font-weight:800; font-size:18px}
+  .alert{border:1px solid var(--warn); background:rgba(255,184,77,.08); border-radius:14px; padding:14px 16px; margin:14px 0}
+  .alert b{color:var(--warn)}
+  .rule{display:flex; gap:12px; margin-bottom:14px}
+  .rule .n{flex:0 0 30px; height:30px; border-radius:50%; background:var(--accent); color:#141a05;
+           font-weight:800; display:flex; align-items:center; justify-content:center; margin-top:2px}
+  .tbl{width:100%; border-collapse:collapse; margin:14px 0; font-size:15px}
+  .tbl th,.tbl td{border:1px solid var(--line); padding:9px 11px; text-align:left; vertical-align:top}
+  .tbl th{background:var(--card2); color:var(--accent2)}
+  .qhead{display:flex; justify-content:space-between; align-items:center; color:var(--muted);
+         font-size:14px; font-weight:700; margin-bottom:10px}
+  .tag{color:var(--accent2); text-transform:uppercase; letter-spacing:.08em; font-size:12px}
+  .question{font-size:20px; font-weight:700; margin:0 0 18px}
+  .options{display:grid; gap:10px}
+  .options button{background:var(--card2); color:var(--text); border:1.5px solid var(--line);
+                  border-radius:14px; padding:15px 16px; font-size:17px; font-weight:600;
+                  text-align:left; cursor:pointer}
+  .options button:active{transform:scale(.99)}
+  .options button.correct{border-color:var(--good); background:rgba(81,216,138,.13)}
+  .options button.wrong{border-color:var(--bad); background:rgba(255,107,107,.12); opacity:.75}
+  .options button:disabled{cursor:default}
+  .feedback{margin-top:16px; border-radius:14px; padding:14px 16px; display:none}
+  .feedback.show{display:block}
+  .feedback.good{background:rgba(81,216,138,.1); border:1px solid var(--good)}
+  .feedback.hint{background:rgba(255,184,77,.09); border:1px solid var(--warn)}
+  .feedback.bad{background:rgba(255,107,107,.09); border:1px solid var(--bad)}
+  .feedback .steps li{background:rgba(0,0,0,.18)}
+  .why-not{color:var(--muted); font-size:15px; margin-top:10px}
+  .btn{display:inline-block; background:var(--accent); color:#141a05; border:none; border-radius:14px;
+       padding:14px 22px; font-size:16px; font-weight:800; cursor:pointer; margin-top:16px}
+  .btn.secondary{background:transparent; color:var(--accent2); border:1.5px solid var(--accent2)}
+  .bar{height:8px; background:var(--card2); border-radius:99px; overflow:hidden; margin-bottom:18px}
+  .bar i{display:block; height:100%; background:var(--accent); border-radius:99px; transition:width .35s ease}
+  .result-score{font-size:52px; font-weight:900; text-align:center; margin:8px 0}
+  .result-score.pass{color:var(--good)} .result-score.fail{color:var(--warn)}
+  .center{text-align:center}
+  ul.weak{margin:8px 0; padding-left:20px}
+  .reset{background:none; border:none; color:var(--muted); text-decoration:underline; font-size:13px; cursor:pointer; padding:0}
+  footer{color:var(--muted); font-size:13px; text-align:center; margin-top:28px}
+  .back{display:inline-block; color:var(--accent2); text-decoration:none; font-weight:700;
+        font-size:15px; margin-bottom:14px; padding:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="index.html">← Pradžia</a>
+    <div class="kicker">Lietuvių kalba · 8 klasė · Stojamasis į gimnaziją</div>
+    <h1>Teksto suvokimas ir literatūra</h1>
+    <p class="sub">Tema ir pagrindinė mintis, pasakotojas, veikėjai, meninės raiškos priemonės ir literatūros
+    rūšys – pagal Vilniaus licėjaus stojamojo egzamino lietuvių kalbos programą.
+    Tikslas: atsakymą pagrįsti pačiu tekstu, o ne įspūdžiu.</p>
+    <div class="status" id="status"></div>
+  </header>
+
+  <nav id="nav">
+    <button data-sec="teorija" class="active">1. Teorija</button>
+    <button data-sec="vedamas">2. Pavyzdys</button>
+    <button data-sec="praktika">3. Praktika</button>
+    <button data-sec="patikrinimas">4. Patikrinimas</button>
+  </nav>
+
+  <!-- ============ 1. TEORIJA ============ -->
+  <section id="teorija" class="active">
+    <div class="card">
+      <h2>Kaip skaityti tekstą kaip tyrėjas</h2>
+      <p>Egzamine tekstas gali būti nepažįstamas – tai normalu. Visi atsakymai slypi pačiame tekste:
+      reikia tik žinoti, ko ieškoti. Štai penki įrankiai.</p>
+
+      <div class="rule"><div class="n">1</div><div><b>Tema ir pagrindinė mintis – ne tas pats.</b>
+        <ul class="steps">
+          <li><b>Tema</b> – apie ką tekstas? Atsakoma trumpai, keliais žodžiais.
+            <span class="why">Pvz.: senelio ir anūko ryšys; draugystė; gamtos grožis.</span></li>
+          <li><b>Pagrindinė mintis</b> – ką autorius nori pasakyti? Atsakoma visu sakiniu – tai išvada.
+            <span class="why">Pvz.: „Rūpestis artimu žmogumi suteikia gyvenimui prasmę.“</span></li>
+        </ul>
+        <span class="muted">Patikrinimas: jei atsakymas tinka ir kitam tekstui ta pačia tema – tai tema.
+        Jei tai konkreti šio teksto išvada – pagrindinė mintis. Viena detalė (pvz. „sena skarelė“) nėra nei tema, nei mintis.</span></div></div>
+
+      <div class="rule"><div class="n">2</div><div><b>Pasakotojas.</b> Kas pasakoja istoriją?
+        <ul class="steps">
+          <li><b>Pirmasis asmuo</b> – pasakotojas pats dalyvauja įvykiuose: „Aš atsibudau… mano širdis daužėsi…“
+            Matome tik tai, ką mato ir jaučia jis.</li>
+          <li><b>Trečiasis asmuo</b> – pasakotojas stebi iš šalies: „Ji nežinojo, kad…“
+            Jis gali žinoti net veikėjų mintis ir jausmus.</li>
+        </ul>
+        <span class="muted">Svarbu: pasakotojas nėra pats autorius. Autorius sukuria pasakotoją kaip ir veikėjus.</span></div></div>
+
+      <div class="rule"><div class="n">3</div><div><b>Veikėjų charakteristika.</b>
+        Koks yra veikėjas, sprendžiame ne iš vieno žodžio, o iš įrodymų tekste:
+        <ul class="steps">
+          <li>iš <b>veiksmų</b> – ką jis daro, ypač kai sunku;</li>
+          <li>iš <b>kalbos</b> – ką ir kaip sako kitiems;</li>
+          <li>iš <b>minčių ir jausmų</b>, jei pasakotojas juos parodo;</li>
+          <li>iš <b>kitų veikėjų vertinimo</b> ir išvaizdos aprašymo.</li>
+        </ul>
+        <span class="muted">Geras atsakymas: savybė + įrodymas. Ne „Jonas geras“, o „Jonas paslaugus,
+        nes nors buvo pavargęs, užleido vietą senolei“.</span></div></div>
+
+      <div class="rule"><div class="n">4</div><div><b>Perkeltinė reikšmė ir meninės raiškos priemonės.</b>
+        Žodis vartojamas <b>tiesiogine</b> reikšme, kai reiškia tai, ką įprastai reiškia (šalta ranka),
+        ir <b>perkeltine</b>, kai pagal panašumą pavadina ką kita (šaltas žvilgsnis, laikas bėga).
+        <ul class="steps">
+          <li><b>Metafora</b> – paslėptas palyginimas be žodžių „kaip“, „lyg“: vienas dalykas pavadinamas kitu.
+            <span class="why">Jos akys – dvi žvaigždės. Laikas – upė.</span></li>
+          <li><b>Palyginimas</b> – du dalykai gretinami su žodžiais <b>kaip, lyg, tarsi</b>.
+            <span class="why">Greitas kaip vėjas. Balta lyg sniegas.</span></li>
+          <li><b>Personifikacija</b> (įasmeninimas) – negyvas daiktas ar reiškinys elgiasi kaip žmogus.
+            <span class="why">Vėjas šnabžda. Saulė šypsosi. Miškas miega.</span></li>
+          <li><b>Epitetas</b> – vaizdingas pažyminys, paryškinantis požymį.
+            <span class="why">Auksinis ruduo, sidabrinė rasa, tyli naktis.</span></li>
+          <li><b>Hiperbolė</b> – sąmoningas perdėjimas, sustiprinantis įspūdį.
+            <span class="why">Laukiau tavęs šimtą metų! Ašarų jūra.</span></li>
+        </ul></div></div>
+
+      <div class="rule"><div class="n">5</div><div><b>Literatūros rūšys ir žanrai.</b>
+        <table class="tbl">
+          <tr><th>Rūšis</th><th>Kas būdinga</th><th>Žanrai</th></tr>
+          <tr><td><b>Epika</b></td><td>Pasakojama istorija: siužetas, veikėjai, įvykiai</td>
+              <td>romanas (ilgas), apysaka, apsakymas (trumpas), novelė, pasaka</td></tr>
+          <tr><td><b>Lyrika</b></td><td>Reiškiami jausmai ir nuotaika; kalba lyrinis subjektas</td>
+              <td>eilėraštis, daina</td></tr>
+          <tr><td><b>Drama</b></td><td>Skirta scenai: dialogai, veiksmai ir paveikslai, remarkos (nurodymai aktoriams)</td>
+              <td>pjesė, tragedija, komedija</td></tr>
+        </table></div></div>
+
+      <div class="alert"><b>⚠️ Dažni spąstai:</b> jei yra žodis <b>kaip</b> – tai palyginimas, o ne metafora.
+        „Drama“ literatūroje yra rūšis scenai, o ne bet koks liūdnas įvykis.
+        Ir atsakant apie veikėją ar mintį visada klausk savęs: <b>kur tekste tai matyti?</b></div>
+
+      <button class="btn" onclick="go('vedamas')">Supratau – einam prie pavyzdžio →</button>
+    </div>
+  </section>
+
+  <!-- ============ 2. VEDAMAS PAVYZDYS ============ -->
+  <section id="vedamas">
+    <div class="card">
+      <h2>Vedamas pavyzdys</h2>
+      <p class="muted">Trumpas tekstas – keturi klausimai apie jį. Kiekviename žingsnyje pasirink atsakymą.
+      Suklydus – nieko baisaus, bandyk dar kartą.</p>
+      <div class="formula left" id="guided-eq">Rytas buvo šaltas. Marta pamatė prie durų sušalusį kačiuką.
+        Ji įleido jį vidun, davė pieno ir apkamšė sena skarele. Kačiukas užmigo, o Marta pirmą kartą
+        tą savaitę nusišypsojo.</div>
+      <ol class="steps" id="guided-done"></ol>
+      <p class="question" id="guided-q"></p>
+      <div class="options" id="guided-options"></div>
+      <div class="feedback" id="guided-feedback"></div>
+      <div id="guided-end"></div>
+    </div>
+  </section>
+
+  <!-- ============ 3. PRAKTIKA ============ -->
+  <section id="praktika">
+    <div class="bar"><i id="practice-bar" style="width:0%"></i></div>
+    <div class="card" id="practice-card"></div>
+  </section>
+
+  <!-- ============ 4. PATIKRINIMAS ============ -->
+  <section id="patikrinimas">
+    <div class="bar"><i id="check-bar" style="width:0%"></i></div>
+    <div class="card" id="check-card"></div>
+  </section>
+
+  <footer>
+    Pažanga saugoma šiame įrenginyje. <button class="reset" onclick="resetAll()">Ištrinti pažangą</button>
+  </footer>
+</div>
+
+<script>
+"use strict";
+/* ---------- Duomenys: originalūs mini tekstai ---------- */
+const PRACTICE = [
+ {tag:"Tema", q:"Tekstas: „Visą mėnesį Lukas keldavosi šeštą ryto ir bėgdavo aplink ežerą. Varžybų dieną jis finišavo pirmas.“ Kokia teksto tema?",
+  options:["Ežeras prie Luko namų","Luko pasiruošimas varžyboms","Kėlimasis šeštą valandą ryto","Varžybų teisėjai"], answer:1,
+  hint:"Tema atsako į klausimą „apie ką tekstas?“ – ne viena detalė, o visa istorija.",
+  steps:["Tekstas pasakoja, kaip Lukas treniravosi ir laimėjo varžybas.",
+         "Tema: Luko pasiruošimas varžyboms."],
+  why:"Ežeras ir kėlimasis šeštą valandą – tik detalės. Teisėjai tekste visai neminimi."},
+ {tag:"Pagrindinė mintis", q:"Tekstas: „Tomas pametė piniginę ir vos neverkė. Draugai kartu apėjo visą parką, kol piniginę rado po suoleliu. Tomas padėkojo ir nusišypsojo.“ Kokia pagrindinė mintis?",
+  options:["Piniginės dažnai pametamos parke","Suoleliai parke yra patogūs","Tikri draugai padeda ištikus bėdai","Tomas mėgsta vaikščioti parke"], answer:2,
+  hint:"Pagrindinė mintis – išvada visu sakiniu: ką ši istorija parodo?",
+  steps:["Istorijoje svarbiausia ne piniginė, o tai, kad draugai kartu padėjo ją rasti.",
+         "Pagrindinė mintis: tikri draugai padeda ištikus bėdai."],
+  why:"Pirmas ir ketvirtas variantai – atsitiktinės detalės, o ne išvada. Suoleliai tekste tik paminėti kaip vieta, kur rasta piniginė."},
+ {tag:"Pasakotojas", q:"Tekstas: „Aš atsibudau nuo keisto garso. Mano širdis daužėsi, bet aš vis tiek atsikėliau ir priėjau prie lango.“ Kaip pasakojama?",
+  options:["Trečiuoju asmeniu – pasakotojas stebi iš šalies",
+           "Pirmuoju asmeniu – pasakotojas pats dalyvauja įvykiuose",
+           "Dialogu, kaip dramoje",
+           "Pasakotojo šiame tekste nėra"], answer:1,
+  hint:"Atkreipk dėmesį į žodžius „aš“ ir „mano“.",
+  steps:["Pasakotojas kalba apie save: „aš atsibudau“, „mano širdis“.",
+         "Tai pasakojimas pirmuoju asmeniu."],
+  why:"Trečiuoju asmeniu būtų „jis atsibudo“. Dialogo čia nėra – niekas tarpusavyje nekalba. Pasakotojas yra – tai „aš“."},
+ {tag:"Veikėjo charakteristika", q:"Tekstas: „Nors pats buvo pavargęs, Jonas užleido vietą senolei ir panešė jos krepšį iki pat namų.“ Koks yra Jonas?",
+  options:["Savanaudis","Bailus","Rūpestingas ir paslaugus","Melagis"], answer:2,
+  hint:"Veikėją vertiname pagal veiksmus: ką Jonas padarė, nors pačiam buvo sunku?",
+  steps:["Jonas buvo pavargęs, bet vis tiek padėjo senolei: užleido vietą ir panešė krepšį.",
+         "Jo veiksmai rodo rūpestingumą ir paslaugumą."],
+  why:"Savanaudis galvotų tik apie save, bailus – vengia pavojaus, melagis – sako netiesą. Nieko tokio tekste nėra."},
+ {tag:"Perkeltinė reikšmė", q:"Kuriame sakinyje žodis „šaltas“ pavartotas perkeltine reikšme?",
+  options:["Vaikas palietė šaltą lango stiklą.",
+           "Šaltas vėjas pūtė nuo jūros.",
+           "Ji pažvelgė į jį šaltu žvilgsniu.",
+           "Šaltas vanduo atgaivino veidą."], answer:2,
+  hint:"Perkeltinė reikšmė – kai žodis reiškia ne tai, ką įprastai: žvilgsnis negali būti šaltas kaip ledas.",
+  steps:["Stiklas, vėjas ir vanduo iš tikrųjų gali būti šalti – tai tiesioginė reikšmė.",
+         "„Šaltas žvilgsnis“ reiškia abejingą, nedraugišką – tai perkeltinė reikšmė."],
+  why:"Pirmame, antrame ir ketvirtame sakiniuose kalbama apie tikrą šalčio pojūtį – reikšmė tiesioginė."},
+ {tag:"Metafora", q:"Sakinys: „Jos akys – dvi žvaigždės.“ Kokia tai meninės raiškos priemonė?",
+  options:["Palyginimas","Metafora","Hiperbolė","Epitetas"], answer:1,
+  hint:"Akys pavadintos žvaigždėmis, bet žodžio „kaip“ nėra.",
+  steps:["Vienas dalykas (akys) pavadinamas kitu (žvaigždės) pagal panašumą – blizga.",
+         "Paslėptas palyginimas be „kaip“ – metafora."],
+  why:"Palyginimui reikia žodžio „kaip“ ar „lyg“. Hiperbolė būtų perdėjimas, o epitetas – vaizdingas pažyminys prie daiktavardžio."},
+ {tag:"Palyginimas", q:"Sakinys: „Jis bėgo greitai kaip vėjas.“ Kokia tai meninės raiškos priemonė?",
+  options:["Metafora","Personifikacija","Palyginimas","Epitetas"], answer:2,
+  hint:"Ieškok žodžio „kaip“ – jis gretina du dalykus.",
+  steps:["Bėgimas gretinamas su vėju žodžiu „kaip“.",
+         "Tai palyginimas."],
+  why:"Metafora būtų be „kaip“, pvz. „jis – vėjas“. Personifikacijoje negyvas daiktas elgtųsi kaip žmogus, o epitetas būtų vaizdingas pažyminys."},
+ {tag:"Personifikacija", q:"Sakinys: „Vėjas šnabždėjo medžių lapuose.“ Kokia tai meninės raiškos priemonė?",
+  options:["Palyginimas","Hiperbolė","Epitetas","Personifikacija"], answer:3,
+  hint:"Šnabždėti gali žmogus. O vėjas?",
+  steps:["Vėjas – negyvas reiškinys, bet jam suteikiamas žmogaus veiksmas: šnabždėti.",
+         "Tai personifikacija (įasmeninimas)."],
+  why:"Palyginimo čia nėra (nėra „kaip“), perdėjimo (hiperbolės) taip pat nėra, o epitetas būtų vaizdingas pažyminys, pvz. „švelnus vėjas“."},
+ {tag:"Literatūros rūšis · drama", q:"Kūrinys parašytas dialogais, skirtas vaidinti scenoje, jame yra remarkų – nurodymų aktoriams. Kokiai literatūros rūšiai jis priklauso?",
+  options:["Epikai","Lyrikai","Dramai","Pasakai"], answer:2,
+  hint:"Dialogai, scena, remarkos – tai skirta vaidinti.",
+  steps:["Kūrinys skirtas scenai, veikėjai kalba dialogais, yra remarkų.",
+         "Tai drama."],
+  why:"Epikoje istoriją pasakoja pasakotojas, lyrikoje reiškiami jausmai. Pasaka yra epikos žanras, o ne atskira rūšis."},
+ {tag:"Hiperbolė", q:"Sakinys: „Aš tavęs laukiau šimtą metų!“ Kokia tai meninės raiškos priemonė?",
+  options:["Palyginimas","Hiperbolė","Personifikacija","Epitetas"], answer:1,
+  hint:"Ar žmogus iš tikrųjų gali laukti šimtą metų? Tai sąmoningas perdėjimas.",
+  steps:["Laukimas perdėtai išdidinamas: „šimtą metų“ – taip ilgai niekas nelaukia.",
+         "Sąmoningas perdėjimas – hiperbolė."],
+  why:"Palyginimo nėra (nėra „kaip“), negyvas daiktas čia neelgiasi kaip žmogus, o vaizdingo pažyminio (epiteto) sakinyje nėra."}
+];
+
+const CHECK = [
+ {tag:"Epitetas", q:"Sakinys: „Sidabrinė rasa blizgėjo ant žolės.“ Kokia priemonė yra žodis „sidabrinė“?",
+  options:["Palyginimas","Hiperbolė","Epitetas","Personifikacija"], answer:2,
+  steps:["„Sidabrinė“ – vaizdingas pažyminys prie daiktavardžio „rasa“, paryškinantis jos blizgesį.",
+         "Tai epitetas."]},
+ {tag:"Literatūros rūšis · lyrika", q:"Tekstas: „Tyliai krinta sniegas ant langų, / širdy ilgesys tylus gyvena.“ Kokiai literatūros rūšiai priklauso šis tekstas?",
+  options:["Epikai","Lyrikai","Dramai","Romanui"], answer:1,
+  steps:["Tekstas eiliuotas, jame reiškiamas jausmas – ilgesys, o ne pasakojama istorija.",
+         "Tai lyrika. Romanas yra epikos žanras, o ne rūšis."]},
+ {tag:"Pagrindinė mintis", q:"Tekstas: „Eglė kasdien po truputį mokėsi groti pianinu. Iš pradžių pirštai neklausė, bet po metų ji sugrojo visą kūrinį be klaidų.“ Kokia pagrindinė mintis?",
+  options:["Pianinas yra sunkus instrumentas",
+           "Eglė mėgsta muziką",
+           "Atkaklus darbas po truputį duoda rezultatą",
+           "Groti galima išmokti per vieną dieną"], answer:2,
+  steps:["Eglei sekėsi ne iš karto, bet kasdienis darbas per metus davė rezultatą.",
+         "Pagrindinė mintis: atkaklus darbas po truputį duoda rezultatą."]},
+ {tag:"Pasakotojas", q:"Tekstas: „Ji nežinojo, kad brolis jau grįžo namo. Jos širdyje dar gyveno nerimas.“ Kaip pasakojama?",
+  options:["Pirmuoju asmeniu – pasakotojas dalyvauja įvykiuose",
+           "Trečiuoju asmeniu – pasakotojas stebi iš šalies ir žino veikėjos jausmus",
+           "Dialogu, kaip dramoje",
+           "Pasakotojo šiame tekste nėra"], answer:1,
+  steps:["Apie veikėją kalbama „ji“, o pasakotojas žino net tai, ko ji nežino, ir jos jausmus.",
+         "Tai pasakojimas trečiuoju asmeniu."]},
+ {tag:"Žanras · romanas", q:"Ilgas pasakojamasis kūrinys su daug veikėjų ir keliomis siužeto linijomis. Koks tai žanras?",
+  options:["Apsakymas","Eilėraštis","Pjesė","Romanas"], answer:3,
+  steps:["Ilgas pasakojamasis (epikos) kūrinys su daug veikėjų – romanas.",
+         "Apsakymas yra trumpas, eilėraštis – lyrika, pjesė – drama."]}
+];
+
+const GUIDED = [
+ {q:"1 žingsnis. Kokia šio teksto tema?",
+  options:["Sena skarelė","Martos rūpestis sušalusiu kačiuku","Šaltas rytas"],
+  answer:1, line:"Tema: Martos rūpestis sušalusiu kačiuku (apie ką tekstas)",
+  ok:"Taip – tekstas apie tai, kaip Marta pasirūpino kačiuku. Skarelė ir šaltas rytas – tik detalės.",
+  no:"Tema – tai visa istorija, o ne viena detalė. Apie ką pasakojama nuo pradžios iki galo?"},
+ {q:"2 žingsnis. Kokia teksto pagrindinė mintis?",
+  options:["Kačiukai mėgsta pieną","Ryte būna šalta","Rūpestis kitu gali pradžiuginti ir patį žmogų"],
+  answer:2, line:"Pagrindinė mintis: rūpestis kitu gali pradžiuginti ir patį žmogų",
+  ok:"Taip – Marta pasirūpino kačiuku ir pati pirmą kartą tą savaitę nusišypsojo. Tai teksto išvada.",
+  no:"Pagrindinė mintis – išvada visu sakiniu. Kas pasikeitė Martai teksto pabaigoje?"},
+ {q:"3 žingsnis. Kokia yra Marta pagal jos veiksmus?",
+  options:["Rūpestinga","Abejinga","Pikta"],
+  answer:0, line:"Marta – rūpestinga (įleido kačiuką, davė pieno, apkamšė)",
+  ok:"Taip – įrodymai tekste: įleido vidun, davė pieno, apkamšė skarele.",
+  no:"Pažiūrėk į veiksmus: ką Marta padarė kačiukui?"},
+ {q:"4 žingsnis. Kaip pasakojama ši istorija?",
+  options:["Pirmuoju asmeniu („aš“)","Trečiuoju asmeniu („ji“)"],
+  answer:1, line:"Pasakotojas – trečiasis asmuo (apie Martą kalbama „ji“)",
+  ok:"Taip – apie Martą kalbama „ji“, pasakotojas stebi iš šalies. Tai trečiasis asmuo.",
+  no:"Ar pasakotojas sako „aš“? Tekste apie Martą kalbama žodžiu „ji“."}
+];
+
+/* ---------- Būsena / localStorage ---------- */
+const KEY = "korepetitorius-tekstas-v1";
+let state = {guidedDone:false, practice:null, check:null};
+try { const s = localStorage.getItem(KEY); if (s) state = Object.assign(state, JSON.parse(s)); } catch(e){}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} renderStatus(); }
+function resetAll(){ state = {guidedDone:false, practice:null, check:null}; save(); location.reload(); }
+
+function renderStatus(){
+  const el = document.getElementById("status");
+  const g = state.guidedDone ? '<span class="chip done">Pavyzdys <b>✓ įveiktas</b></span>'
+                             : '<span class="chip">Pavyzdys <b>dar neįveiktas</b></span>';
+  const p = state.practice ? '<span class="chip '+(state.practice.done?"done":"")+'">Praktika <b>'+
+              state.practice.firstTry+'/'+PRACTICE.length+' iš pirmo karto</b></span>'
+                           : '<span class="chip">Praktika <b>nepradėta</b></span>';
+  const c = state.check ? '<span class="chip '+(state.check.passed?"done":"")+'">Patikrinimas <b>'+
+              state.check.score+'/5 '+(state.check.passed?"✓ išlaikyta":"– dar neišlaikyta")+'</b></span>'
+                        : '<span class="chip">Patikrinimas <b>nepradėtas</b></span>';
+  el.innerHTML = g + p + c;
+}
+
+/* ---------- Navigacija ---------- */
+function go(id){
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("active", s.id === id));
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("active", b.dataset.sec === id));
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+document.querySelectorAll("#nav button").forEach(b => b.addEventListener("click", () => go(b.dataset.sec)));
+
+/* ---------- Vedamas pavyzdys ---------- */
+let gStep = 0;
+function renderGuided(){
+  const doneEl = document.getElementById("guided-done");
+  const qEl = document.getElementById("guided-q");
+  const optEl = document.getElementById("guided-options");
+  const fb = document.getElementById("guided-feedback");
+  const end = document.getElementById("guided-end");
+  fb.className = "feedback"; fb.innerHTML = "";
+  doneEl.innerHTML = GUIDED.slice(0, gStep).map((s,i) =>
+    '<li class="'+(i===GUIDED.length-1?"final":"")+'">'+s.line+'</li>').join("");
+  if (gStep >= GUIDED.length){
+    qEl.textContent = "";
+    optEl.innerHTML = "";
+    end.innerHTML = '<div class="feedback show good"><b>🎉 Tekstas išnagrinėtas.</b> ' +
+      'Tema, pagrindinė mintis, veikėjas ir pasakotojas – keturi klausimai, kuriuos verta užduoti kiekvienam tekstui.</div>' +
+      '<button class="btn" onclick="go(\'praktika\')">Dabar praktika: 10 uždavinių →</button>';
+    if (!state.guidedDone){ state.guidedDone = true; save(); }
+    return;
+  }
+  end.innerHTML = "";
+  const s = GUIDED[gStep];
+  qEl.textContent = s.q;
+  optEl.innerHTML = "";
+  s.options.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.textContent = opt;
+    b.onclick = () => {
+      if (i === s.answer){
+        b.classList.add("correct");
+        optEl.querySelectorAll("button").forEach(x => x.disabled = true);
+        fb.className = "feedback show good";
+        fb.innerHTML = "<b>" + s.ok + "</b><br><button class='btn' onclick='gStep++;renderGuided()'>Kitas žingsnis →</button>";
+      } else {
+        b.classList.add("wrong"); b.disabled = true;
+        fb.className = "feedback show hint";
+        fb.innerHTML = "<b>Ne visai.</b> " + s.no + " Bandyk dar kartą.";
+      }
+    };
+    optEl.appendChild(b);
+  });
+}
+
+/* ---------- Praktika ---------- */
+let pIdx = 0, pFirstTry = 0, pAttempts = 0;
+function startPractice(){ pIdx = 0; pFirstTry = 0; renderPractice(); }
+function renderPractice(){
+  const card = document.getElementById("practice-card");
+  document.getElementById("practice-bar").style.width = (pIdx / PRACTICE.length * 100) + "%";
+  if (pIdx >= PRACTICE.length){
+    document.getElementById("practice-bar").style.width = "100%";
+    state.practice = {done:true, firstTry:pFirstTry}; save();
+    card.innerHTML = '<div class="center"><h2>Praktika baigta</h2>' +
+      '<div class="result-score '+(pFirstTry>=7?"pass":"fail")+'">'+pFirstTry+'/'+PRACTICE.length+'</div>' +
+      '<p class="muted">tiek uždavinių išsprendei iš pirmo bandymo.</p>' +
+      (pFirstTry>=7 ? '<p>Stipru. Eik į patikrinimą – ten be užuominų, kaip egzamine.</p>'
+                    : '<p>Peržiūrėk teoriją ir pabandyk praktiką dar kartą – klaidos čia yra mokymosi dalis.</p>') +
+      '<button class="btn" onclick="go(\'patikrinimas\')">Patikrinimas →</button> ' +
+      '<button class="btn secondary" onclick="startPractice()">Kartoti praktiką</button></div>';
+    return;
+  }
+  pAttempts = 0;
+  const item = PRACTICE[pIdx];
+  card.innerHTML =
+    '<div class="qhead"><span>Uždavinys '+(pIdx+1)+' / '+PRACTICE.length+'</span>' +
+    '<span class="tag">'+item.tag+'</span></div>' +
+    '<p class="question">'+item.q+'</p><div class="options" id="p-options"></div>' +
+    '<div class="feedback" id="p-feedback"></div>';
+  const optEl = document.getElementById("p-options");
+  const fb = document.getElementById("p-feedback");
+  item.options.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.textContent = opt;
+    b.onclick = () => {
+      if (i === item.answer){
+        if (pAttempts === 0) pFirstTry++;
+        b.classList.add("correct");
+        optEl.querySelectorAll("button").forEach(x => x.disabled = true);
+        fb.className = "feedback show good";
+        fb.innerHTML = "<b>✓ Teisingai"+(pAttempts?" – iš antro bandymo":"")+".</b>" +
+          stepsHtml(item.steps) + '<div class="why-not">'+item.why+'</div>' +
+          '<button class="btn" onclick="pIdx++;renderPractice()">Kitas uždavinys →</button>';
+      } else {
+        pAttempts++;
+        b.classList.add("wrong"); b.disabled = true;
+        if (pAttempts === 1){
+          fb.className = "feedback show hint";
+          fb.innerHTML = "<b>💡 Užuomina:</b> " + item.hint + "<br>Bandyk dar kartą.";
+        } else {
+          optEl.querySelectorAll("button").forEach(x => x.disabled = true);
+          optEl.children[item.answer].classList.add("correct");
+          fb.className = "feedback show bad";
+          fb.innerHTML = "<b>Teisingas atsakymas: " + item.options[item.answer] + "</b>" +
+            stepsHtml(item.steps) + '<div class="why-not">'+item.why+'</div>' +
+            '<button class="btn" onclick="pIdx++;renderPractice()">Supratau, toliau →</button>';
+        }
+      }
+    };
+    optEl.appendChild(b);
+  });
+}
+function stepsHtml(steps){
+  return '<ol class="steps">' + steps.map((s,i) =>
+    '<li class="'+(i===steps.length-1?"final":"")+'">'+s+'</li>').join("") + '</ol>';
+}
+
+/* ---------- Patikrinimas ---------- */
+let cIdx = 0, cAnswers = [];
+function startCheck(){ cIdx = 0; cAnswers = []; renderCheck(); }
+function renderCheck(){
+  const card = document.getElementById("check-card");
+  document.getElementById("check-bar").style.width = (cIdx / CHECK.length * 100) + "%";
+  if (cIdx === 0 && cAnswers.length === 0 && !card.dataset.started){
+    card.innerHTML = '<h2>Patikrinimas</h2><p>5 klausimai, be užuominų – kaip egzamine. ' +
+      'Išlaikyta, jei teisingi bent <b>4 iš 5</b>. Atsakymus ir paaiškinimus pamatysi pabaigoje.</p>' +
+      '<button class="btn" onclick="document.getElementById(\'check-card\').dataset.started=1;renderCheck()">Pradėti</button>';
+    return;
+  }
+  if (cIdx >= CHECK.length){
+    document.getElementById("check-bar").style.width = "100%";
+    const score = CHECK.reduce((n,item,i) => n + (cAnswers[i] === item.answer ? 1 : 0), 0);
+    const passed = score >= 4;
+    state.check = {score:score, passed:passed}; save();
+    const weak = CHECK.filter((item,i) => cAnswers[i] !== item.answer);
+    let html = '<div class="center"><h2>Rezultatas</h2>' +
+      '<div class="result-score '+(passed?"pass":"fail")+'">'+score+'/5</div>' +
+      '<p>'+(passed ? '🎉 <b>Skyrius išlaikytas.</b> Tekstą analizuoti moki.'
+                    : 'Dar neišlaikyta – reikia bent 4. Tai normalu: peržiūrėk klaidas žemiau, pakartok praktiką ir bandyk vėl.')+'</p></div>';
+    if (weak.length){
+      html += '<h3>Silpnos vietos – į jas atkreipk dėmesį</h3><ul class="weak">' +
+        weak.map(item => '<li><b>'+item.tag+'</b></li>').join("") + '</ul>';
+    }
+    html += '<h3>Klausimų apžvalga</h3>' + CHECK.map((item,i) => {
+      const ok = cAnswers[i] === item.answer;
+      return '<div class="feedback show '+(ok?"good":"bad")+'" style="margin-bottom:10px">' +
+        '<b>'+(ok?"✓":"✗")+' '+item.q+'</b><br>Tavo atsakymas: '+item.options[cAnswers[i]] +
+        (ok ? '' : '<br>Teisingas: <b>'+item.options[item.answer]+'</b>') +
+        stepsHtml(item.steps) + '</div>';
+    }).join("");
+    html += '<button class="btn secondary" onclick="delete document.getElementById(\'check-card\').dataset.started;startCheck()">Bandyt iš naujo</button>';
+    card.innerHTML = html;
+    return;
+  }
+  const item = CHECK[cIdx];
+  card.innerHTML =
+    '<div class="qhead"><span>Klausimas '+(cIdx+1)+' / '+CHECK.length+'</span>' +
+    '<span class="tag">'+item.tag+'</span></div>' +
+    '<p class="question">'+item.q+'</p><div class="options" id="c-options"></div>';
+  const optEl = document.getElementById("c-options");
+  item.options.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.textContent = opt;
+    b.onclick = () => { cAnswers[cIdx] = i; cIdx++; renderCheck(); };
+    optEl.appendChild(b);
+  });
+}
+
+/* ---------- Startas ---------- */
+renderStatus();
+renderGuided();
+renderPractice();
+renderCheck();
+</script>
+</body>
+</html>

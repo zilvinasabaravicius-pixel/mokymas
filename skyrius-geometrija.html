@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Geometrija · 8 klasė</title>
+<style>
+  :root{
+    --bg:#0e1220; --card:#171d31; --card2:#1e2742; --line:#2b3657;
+    --text:#eef1fa; --muted:#9aa6c7; --accent:#b8e62e; --accent2:#4cc9f0;
+    --bad:#ff6b6b; --good:#51d88a; --warn:#ffb84d; --radius:18px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  body{margin:0; background:radial-gradient(900px 500px at 85% -10%, #23305c 0%, var(--bg) 55%);
+       color:var(--text); font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+       font-size:17px; line-height:1.55}
+  .wrap{max-width:720px; margin:0 auto; padding:20px 16px 64px}
+  header .kicker{color:var(--accent); font-weight:700; letter-spacing:.14em; font-size:12px; text-transform:uppercase}
+  h1{font-size:34px; line-height:1.15; margin:6px 0 8px}
+  .sub{color:var(--muted); margin:0 0 18px}
+  .status{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px}
+  .chip{background:var(--card); border:1px solid var(--line); border-radius:999px;
+        padding:7px 13px; font-size:14px; color:var(--muted)}
+  .chip b{color:var(--text)}
+  .chip.done{border-color:var(--good); color:var(--good)}
+  .chip.done b{color:var(--good)}
+  nav{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:20px; position:sticky; top:10px; z-index:5}
+  nav button{background:var(--card); color:var(--muted); border:1px solid var(--line);
+             border-radius:14px; padding:12px 4px; font-size:14px; font-weight:700; cursor:pointer}
+  nav button.active{background:var(--accent); color:#141a05; border-color:var(--accent)}
+  section{display:none}
+  section.active{display:block; animation:fade .25s ease}
+  @keyframes fade{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+        padding:22px; margin-bottom:16px}
+  .card h2{margin:0 0 12px; font-size:22px}
+  .card h3{margin:20px 0 8px; font-size:18px; color:var(--accent2)}
+  .card p{margin:0 0 12px}
+  .muted{color:var(--muted)}
+  .formula{background:var(--card2); border:1px solid var(--line); border-radius:14px;
+           padding:16px; text-align:center; font-size:21px; font-weight:700; margin:14px 0;
+           font-variant-numeric:tabular-nums}
+  .steps{margin:12px 0; padding:0; list-style:none}
+  .steps li{background:var(--card2); border-left:4px solid var(--accent2); border-radius:10px;
+            padding:10px 14px; margin-bottom:8px; font-variant-numeric:tabular-nums}
+  .steps li .why{display:block; color:var(--muted); font-size:14px; margin-top:2px}
+  .steps li.final{border-left-color:var(--accent); font-weight:800; font-size:19px}
+  .alert{border:1px solid var(--warn); background:rgba(255,184,77,.08); border-radius:14px; padding:14px 16px; margin:14px 0}
+  .alert b{color:var(--warn)}
+  .rule{display:flex; gap:12px; margin-bottom:12px}
+  .rule .n{flex:0 0 30px; height:30px; border-radius:50%; background:var(--accent); color:#141a05;
+           font-weight:800; display:flex; align-items:center; justify-content:center; margin-top:2px}
+  .fig{background:var(--card2); border:1px solid var(--line); border-radius:14px;
+       padding:12px 8px 4px; margin:14px 0; text-align:center}
+  .fig svg{max-width:100%; height:auto}
+  .figcap{color:var(--muted); font-size:14px; margin:2px 8px 10px}
+  .qhead{display:flex; justify-content:space-between; align-items:center; color:var(--muted);
+         font-size:14px; font-weight:700; margin-bottom:10px}
+  .tag{color:var(--accent2); text-transform:uppercase; letter-spacing:.08em; font-size:12px}
+  .question{font-size:21px; font-weight:700; margin:0 0 18px; font-variant-numeric:tabular-nums}
+  .options{display:grid; gap:10px}
+  .options button{background:var(--card2); color:var(--text); border:1.5px solid var(--line);
+                  border-radius:14px; padding:15px 16px; font-size:18px; font-weight:600;
+                  text-align:left; cursor:pointer; font-variant-numeric:tabular-nums}
+  .options button:active{transform:scale(.99)}
+  .options button.correct{border-color:var(--good); background:rgba(81,216,138,.13)}
+  .options button.wrong{border-color:var(--bad); background:rgba(255,107,107,.12); opacity:.75}
+  .options button:disabled{cursor:default}
+  .feedback{margin-top:16px; border-radius:14px; padding:14px 16px; display:none}
+  .feedback.show{display:block}
+  .feedback.good{background:rgba(81,216,138,.1); border:1px solid var(--good)}
+  .feedback.hint{background:rgba(255,184,77,.09); border:1px solid var(--warn)}
+  .feedback.bad{background:rgba(255,107,107,.09); border:1px solid var(--bad)}
+  .feedback .steps li{background:rgba(0,0,0,.18)}
+  .why-not{color:var(--muted); font-size:15px; margin-top:10px}
+  .btn{display:inline-block; background:var(--accent); color:#141a05; border:none; border-radius:14px;
+       padding:14px 22px; font-size:16px; font-weight:800; cursor:pointer; margin-top:16px}
+  .btn.secondary{background:transparent; color:var(--accent2); border:1.5px solid var(--accent2)}
+  .bar{height:8px; background:var(--card2); border-radius:99px; overflow:hidden; margin-bottom:18px}
+  .bar i{display:block; height:100%; background:var(--accent); border-radius:99px; transition:width .35s ease}
+  .result-score{font-size:52px; font-weight:900; text-align:center; margin:8px 0}
+  .result-score.pass{color:var(--good)} .result-score.fail{color:var(--warn)}
+  .center{text-align:center}
+  ul.weak{margin:8px 0; padding-left:20px}
+  .reset{background:none; border:none; color:var(--muted); text-decoration:underline; font-size:13px; cursor:pointer; padding:0}
+  footer{color:var(--muted); font-size:13px; text-align:center; margin-top:28px}
+  .back{display:inline-block; color:var(--accent2); text-decoration:none; font-weight:700;
+        font-size:15px; margin-bottom:14px; padding:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="index.html">← Pradžia</a>
+    <div class="kicker">Matematika · 8 klasė · Stojamasis į gimnaziją</div>
+    <h1>Geometrija</h1>
+    <p class="sub">Kampai, trikampiai, keturkampiai, plotai ir apskritimas – pagal Vilniaus licėjaus
+    stojamojo egzamino programą. Tikslas: ne atspėti atsakymą, o mokėti jį gauti žingsnis po žingsnio.</p>
+    <div class="status" id="status"></div>
+  </header>
+
+  <nav id="nav">
+    <button data-sec="teorija" class="active">1. Teorija</button>
+    <button data-sec="vedamas">2. Pavyzdys</button>
+    <button data-sec="praktika">3. Praktika</button>
+    <button data-sec="patikrinimas">4. Patikrinimas</button>
+  </nav>
+
+  <!-- ============ 1. TEORIJA ============ -->
+  <section id="teorija" class="active">
+    <div class="card">
+      <h2>Kampai prie lygiagrečių tiesių ir trikampyje</h2>
+      <p>Kai dvi <b>lygiagrečias</b> tieses kerta trečioji (kirstinė), kampai kartojasi pagal
+      paprastą tvarką. Strėlytės ant tiesių brėžinyje reiškia, kad jos lygiagrečios.</p>
+      <div class="fig">
+        <svg viewBox="0 0 320 180" width="340" role="img" aria-label="Lygiagrečios tiesės ir kirstinė">
+          <line x1="20" y1="55" x2="300" y2="55" stroke="#4cc9f0" stroke-width="2.5"/>
+          <line x1="20" y1="125" x2="300" y2="125" stroke="#4cc9f0" stroke-width="2.5"/>
+          <line x1="105" y1="15" x2="185" y2="165" stroke="#eef1fa" stroke-width="2.5"/>
+          <polyline points="238,48 248,55 238,62" fill="none" stroke="#4cc9f0" stroke-width="2.5"/>
+          <polyline points="238,118 248,125 238,132" fill="none" stroke="#4cc9f0" stroke-width="2.5"/>
+          <text x="88" y="45" fill="#ffb84d" font-size="17" font-weight="700">β</text>
+          <text x="142" y="45" fill="#b8e62e" font-size="17" font-weight="700">α</text>
+          <text x="180" y="115" fill="#b8e62e" font-size="17" font-weight="700">α</text>
+        </svg>
+        <p class="figcap">Atitinkamieji kampai (abu α) lygūs. Gretutiniai α ir β sudaro 180°.</p>
+      </div>
+      <div class="rule"><div class="n">1</div><div><b>Atitinkamieji ir kryžminiai kampai lygūs.</b>
+        <span class="muted">Kampas „toje pačioje vietoje“ prie kitos tiesės yra toks pat;
+        vidaus kryžminiai (priešingose kirstinės pusėse tarp tiesių) – irgi lygūs.</span></div></div>
+      <div class="rule"><div class="n">2</div><div><b>Vidaus vienašaliai kampai sudaro 180°.</b>
+        <span class="muted">Abu tarp tiesių, toje pačioje kirstinės pusėje: jų suma – ištiestinis kampas.</span></div></div>
+      <div class="rule"><div class="n">3</div><div><b>Trikampio kampų suma – 180°.</b>
+        <span class="muted">Išorinis kampas lygus dviejų negretimų vidaus kampų sumai.</span></div></div>
+
+      <h3>Išspręstas pavyzdys</h3>
+      <p>Trikampio du kampai yra 52° ir 64°. Rask trečiąjį kampą ir išorinį kampą prie jo.</p>
+      <div class="fig">
+        <svg viewBox="0 0 320 215" width="340" role="img" aria-label="Trikampis su kampais 52 ir 64 laipsniai">
+          <polygon points="70,190 250,190 181,48" fill="none" stroke="#4cc9f0" stroke-width="2.5"/>
+          <line x1="250" y1="190" x2="305" y2="190" stroke="#9aa6c7" stroke-width="2" stroke-dasharray="5 4"/>
+          <text x="92" y="180" fill="#eef1fa" font-size="16" font-weight="700">52°</text>
+          <text x="205" y="180" fill="#eef1fa" font-size="16" font-weight="700">64°</text>
+          <text x="172" y="82" fill="#b8e62e" font-size="16" font-weight="700">?</text>
+          <text x="262" y="168" fill="#ffb84d" font-size="15" font-weight="700">išorinis</text>
+        </svg>
+      </div>
+      <ol class="steps">
+        <li>52° + 64° = 116°<span class="why">sudedame žinomus kampus</span></li>
+        <li>180° − 116° = 64°<span class="why">trečiasis kampas – kas lieka iki 180°</span></li>
+        <li class="final">Trečiasis kampas 64°, išorinis 116°<span class="why">Išorinis = 180° − 64° = 116°, arba 52° + 64° = 116° ✓</span></li>
+      </ol>
+
+      <h3>Lygūs ir panašūs trikampiai</h3>
+      <p><b>Lygūs</b> trikampiai sutampa visiškai. Pakanka vieno požymio: trys kraštinės;
+      dvi kraštinės ir kampas <b>tarp jų</b>; kraštinė ir du kampai prie jos.
+      <b>Panašūs</b> trikampiai turi tuos pačius kampus, o kraštinės proporcingos:
+      jei kraštinės didesnės k kartų, perimetras didesnis k kartų, o <b>plotas – k² kartų</b>.</p>
+    </div>
+
+    <div class="card">
+      <h2>Pitagoro teorema ir keturkampiai</h2>
+      <p>Stačiajame trikampyje įžambinės (kraštinės prieš statųjį kampą) kvadratas lygus
+      statinių kvadratų sumai:</p>
+      <div class="formula">c² = a² + b²</div>
+      <div class="fig">
+        <svg viewBox="0 0 320 195" width="340" role="img" aria-label="Statusis trikampis, statiniai 6 ir 8, įžambinė 10">
+          <polygon points="50,160 210,160 50,40" fill="none" stroke="#4cc9f0" stroke-width="2.5"/>
+          <polyline points="50,142 68,142 68,160" fill="none" stroke="#9aa6c7" stroke-width="2"/>
+          <text x="28" y="105" fill="#eef1fa" font-size="16" font-weight="700">6</text>
+          <text x="122" y="182" fill="#eef1fa" font-size="16" font-weight="700">8</text>
+          <text x="140" y="88" fill="#b8e62e" font-size="16" font-weight="700">10</text>
+        </svg>
+        <p class="figcap">6² + 8² = 36 + 64 = 100 = 10². Trikampiai 3-4-5, 6-8-10, 5-12-13, 9-12-15 verta atpažinti iš karto.</p>
+      </div>
+      <div class="alert"><b>⚠️ Ieškant statinio, atimama:</b> a² = c² − b².
+        Įžambinė visada ilgiausia kraštinė – jei gavai statinį, ilgesnį už įžambinę, suklydai.</div>
+
+      <h3>Keturkampiai, kuriuos reikia pažinti</h3>
+      <div class="rule"><div class="n">1</div><div><b>Lygiagretainis:</b> priešingos kraštinės lygiagrečios ir lygios,
+        priešingi kampai lygūs. Plotas S = a·h, kur h – <b>aukštinė</b> (statmena pagrindui), ne šoninė kraštinė.</div></div>
+      <div class="rule"><div class="n">2</div><div><b>Trapecija:</b> vienas pora kraštinių lygiagrečios – tai pagrindai a ir b.
+        Plotas S = (a + b) : 2 · h.</div></div>
+      <div class="rule"><div class="n">3</div><div><b>Rombas:</b> visos kraštinės lygios, įstrižainės statmenos ir dalija
+        viena kitą pusiau. Plotas S = d₁·d₂ : 2. Pusės įstrižainių su kraštine sudaro statųjį trikampį – čia padeda Pitagoras.</div></div>
+    </div>
+
+    <div class="card">
+      <h2>Plotai, perimetrai ir apskritimas</h2>
+      <ol class="steps">
+        <li>Stačiakampis: S = a·b, P = 2(a + b)</li>
+        <li>Trikampis: S = a·h : 2<span class="why">h – aukštinė į pagrindą a</span></li>
+        <li>Lygiagretainis: S = a·h &nbsp;·&nbsp; Trapecija: S = (a + b) : 2 · h &nbsp;·&nbsp; Rombas: S = d₁·d₂ : 2</li>
+        <li>Apskritimo ilgis: C = 2πr &nbsp;·&nbsp; Skritulio plotas: S = πr²<span class="why">r – spindulys, pusė skersmens</span></li>
+      </ol>
+      <div class="alert"><b>⚠️ π reikšmė:</b> šiame skyriuje visur imama <b>π ≈ 3,14</b>, nebent uždavinyje
+        pasakyta kitaip. Ir nepainiok: ilgis matuojamas cm, plotas – cm².</div>
+
+      <h3>Išspręstas pavyzdys: sudėtinė figūra</h3>
+      <p>„Namelis“: stačiakampis 10 × 6 cm, ant jo – trikampis, kurio pagrindas 10 cm, aukštinė 4 cm.
+      Koks bendras plotas?</p>
+      <div class="fig">
+        <svg viewBox="0 0 320 235" width="340" role="img" aria-label="Stačiakampis su trikampiu ant viršaus">
+          <polygon points="70,100 250,100 160,28" fill="none" stroke="#4cc9f0" stroke-width="2.5"/>
+          <rect x="70" y="100" width="180" height="108" fill="none" stroke="#4cc9f0" stroke-width="2.5"/>
+          <line x1="160" y1="28" x2="160" y2="100" stroke="#9aa6c7" stroke-width="2" stroke-dasharray="5 4"/>
+          <text x="168" y="70" fill="#eef1fa" font-size="16" font-weight="700">4</text>
+          <text x="256" y="160" fill="#eef1fa" font-size="16" font-weight="700">6</text>
+          <text x="152" y="230" fill="#eef1fa" font-size="16" font-weight="700">10</text>
+        </svg>
+      </div>
+      <ol class="steps">
+        <li>S<sub>stačiakampio</sub> = 10 · 6 = 60 cm²<span class="why">skaidome figūrą į pažįstamas dalis</span></li>
+        <li>S<sub>trikampio</sub> = 10 · 4 : 2 = 20 cm²<span class="why">nepamirštame padalyti iš 2</span></li>
+        <li class="final">S = 60 + 20 = 80 cm²<span class="why">sudėtinių figūrų plotas – dalių plotų suma (arba skirtumas, jei dalis iškirpta)</span></li>
+      </ol>
+      <button class="btn" onclick="go('vedamas')">Supratau – einam prie pavyzdžio →</button>
+    </div>
+  </section>
+
+  <!-- ============ 2. VEDAMAS PAVYZDYS ============ -->
+  <section id="vedamas">
+    <div class="card">
+      <h2>Vedamas pavyzdys</h2>
+      <p class="muted">Lygiašonės trapecijos pagrindai 14 cm ir 6 cm, šoninė kraštinė 5 cm.
+      Rask trapecijos plotą. Kiekviename žingsnyje pasirink, ką daryti toliau –
+      suklydus nieko baisaus, bandyk dar kartą.</p>
+      <div class="fig">
+        <svg viewBox="0 0 320 185" width="340" role="img" aria-label="Lygiašonė trapecija, pagrindai 14 ir 6, šoninė kraštinė 5">
+          <polygon points="20,150 300,150 220,90 100,90" fill="none" stroke="#4cc9f0" stroke-width="2.5"/>
+          <line x1="100" y1="90" x2="100" y2="150" stroke="#9aa6c7" stroke-width="2" stroke-dasharray="5 4"/>
+          <line x1="220" y1="90" x2="220" y2="150" stroke="#9aa6c7" stroke-width="2" stroke-dasharray="5 4"/>
+          <polyline points="100,136 114,136 114,150" fill="none" stroke="#9aa6c7" stroke-width="2"/>
+          <text x="148" y="80" fill="#eef1fa" font-size="16" font-weight="700">6</text>
+          <text x="148" y="175" fill="#eef1fa" font-size="16" font-weight="700">14</text>
+          <text x="38" y="112" fill="#eef1fa" font-size="16" font-weight="700">5</text>
+          <text x="106" y="125" fill="#b8e62e" font-size="16" font-weight="700">h</text>
+        </svg>
+        <p class="figcap">Brūkšninės linijos – aukštinės. Jos atskiria du vienodus stačiuosius trikampius.</p>
+      </div>
+      <ol class="steps" id="guided-done"></ol>
+      <p class="question" id="guided-q"></p>
+      <div class="options" id="guided-options"></div>
+      <div class="feedback" id="guided-feedback"></div>
+      <div id="guided-end"></div>
+    </div>
+  </section>
+
+  <!-- ============ 3. PRAKTIKA ============ -->
+  <section id="praktika">
+    <div class="bar"><i id="practice-bar" style="width:0%"></i></div>
+    <div class="card" id="practice-card"></div>
+  </section>
+
+  <!-- ============ 4. PATIKRINIMAS ============ -->
+  <section id="patikrinimas">
+    <div class="bar"><i id="check-bar" style="width:0%"></i></div>
+    <div class="card" id="check-card"></div>
+  </section>
+
+  <footer>
+    Pažanga saugoma šiame įrenginyje. <button class="reset" onclick="resetAll()">Ištrinti pažangą</button>
+  </footer>
+</div>
+
+<script>
+"use strict";
+/* ---------- Duomenys (visi atsakymai perskaičiuoti; π ≈ 3,14) ---------- */
+const PRACTICE = [
+ {tag:"Kampai prie lygiagrečių tiesių",
+  q:"Tiesės a ir b lygiagrečios. Kampai 118° ir x yra vidaus vienašaliai. Kam lygus x?",
+  svg:'<div class="fig"><svg viewBox="0 0 320 185" width="340" role="img" aria-label="Lygiagrečios tiesės, kampai 118 laipsnių ir x"><line x1="20" y1="60" x2="300" y2="60" stroke="#4cc9f0" stroke-width="2.5"/><line x1="20" y1="130" x2="300" y2="130" stroke="#4cc9f0" stroke-width="2.5"/><line x1="110" y1="20" x2="190" y2="170" stroke="#eef1fa" stroke-width="2.5"/><polyline points="238,53 248,60 238,67" fill="none" stroke="#4cc9f0" stroke-width="2.5"/><polyline points="238,123 248,130 238,137" fill="none" stroke="#4cc9f0" stroke-width="2.5"/><text x="82" y="92" fill="#eef1fa" font-size="16" font-weight="700">118°</text><text x="126" y="122" fill="#b8e62e" font-size="17" font-weight="700">x</text><text x="288" y="52" fill="#9aa6c7" font-size="15" font-weight="700">a</text><text x="288" y="122" fill="#9aa6c7" font-size="15" font-weight="700">b</text></svg></div>',
+  options:["118°","62°","72°","180°"], answer:1,
+  hint:"Vidaus vienašaliai kampai nėra lygūs – jų suma lygi ištiestiniam kampui.",
+  steps:["x + 118° = 180°","x = 180° − 118° = 62°"],
+  why:"118° būtų atsakymas, jei kampai būtų atitinkamieji arba kryžminiai. Vienašaliai (toje pačioje kirstinės pusėje) sudaro 180°."},
+ {tag:"Trikampio kampai",
+  q:"Trikampio du kampai yra 47° ir 68°. Kam lygus trečiasis kampas?",
+  svg:'<div class="fig"><svg viewBox="0 0 320 215" width="340" role="img" aria-label="Trikampis su kampais 47 ir 68 laipsniai"><polygon points="90,190 270,190 216,55" fill="none" stroke="#4cc9f0" stroke-width="2.5"/><text x="112" y="180" fill="#eef1fa" font-size="16" font-weight="700">47°</text><text x="224" y="180" fill="#eef1fa" font-size="16" font-weight="700">68°</text><text x="208" y="92" fill="#b8e62e" font-size="17" font-weight="700">?</text></svg></div>',
+  options:["75°","115°","65°","25°"], answer:2,
+  hint:"Visų trijų trikampio kampų suma – 180°.",
+  steps:["47° + 68° = 115°","180° − 115° = 65°"],
+  why:"115° – tai tik dviejų žinomų kampų suma, sustota pusiaukelėje. Patikra: 47 + 68 + 65 = 180 ✓."},
+ {tag:"Panašūs trikampiai",
+  q:"Mažesnio trikampio kraštinės 4 cm, 6 cm ir 8 cm. Panašaus didesnio trikampio mažiausia kraštinė 6 cm. Kokia jo didžiausia kraštinė?",
+  svg:'<div class="fig"><svg viewBox="0 0 340 160" width="340" role="img" aria-label="Du panašūs trikampiai"><polygon points="20,130 116,130 53,95" fill="none" stroke="#4cc9f0" stroke-width="2.5"/><polygon points="170,130 314,130 220,78" fill="none" stroke="#4cc9f0" stroke-width="2.5"/><text x="24" y="104" fill="#eef1fa" font-size="16" font-weight="700">4</text><text x="58" y="152" fill="#eef1fa" font-size="16" font-weight="700">8</text><text x="180" y="96" fill="#eef1fa" font-size="16" font-weight="700">6</text><text x="236" y="152" fill="#b8e62e" font-size="17" font-weight="700">x</text></svg></div>',
+  options:["10 cm","12 cm","16 cm","9 cm"], answer:1,
+  hint:"Pirma rask panašumo koeficientą: 6 : 4. Tada juo padaugink 8 cm.",
+  steps:["k = 6 : 4 = 1,5","x = 8 · 1,5 = 12 cm"],
+  why:"10 cm gaunama pridėjus 2 (6 − 4 = 2), bet panašume kraštinės dauginamos, o ne didinamos vienodu dydžiu. 16 cm būtų dvigubai didesnis trikampis."},
+ {tag:"Pitagoro teorema",
+  q:"Stačiojo trikampio statiniai 5 cm ir 12 cm. Kokia įžambinė?",
+  svg:'<div class="fig"><svg viewBox="0 0 320 190" width="340" role="img" aria-label="Statusis trikampis, statiniai 5 ir 12"><polygon points="40,160 208,160 40,90" fill="none" stroke="#4cc9f0" stroke-width="2.5"/><polyline points="40,144 56,144 56,160" fill="none" stroke="#9aa6c7" stroke-width="2"/><text x="16" y="130" fill="#eef1fa" font-size="16" font-weight="700">5</text><text x="116" y="183" fill="#eef1fa" font-size="16" font-weight="700">12</text><text x="130" y="112" fill="#b8e62e" font-size="17" font-weight="700">x</text></svg></div>',
+  options:["17 cm","7 cm","13 cm","60 cm"], answer:2,
+  hint:"c² = a² + b². Skaičiuok kvadratus, o ne pačias kraštines.",
+  steps:["x² = 5² + 12² = 25 + 144 = 169","x = √169 = 13 cm"],
+  why:"17 cm gaunama tiesiog sudėjus 5 + 12, o 7 cm – atėmus. Pitagoro teoremoje sudedami kvadratai. Trikampis 5-12-13 – vienas iš tų, kuriuos verta atpažinti iš karto."},
+ {tag:"Pitagoro teorema · statinis",
+  q:"Stačiojo trikampio įžambinė 10 cm, vienas statinis 6 cm. Koks kitas statinis?",
+  svg:'<div class="fig"><svg viewBox="0 0 320 195" width="340" role="img" aria-label="Statusis trikampis, įžambinė 10, statinis 6"><polygon points="50,165 194,165 50,57" fill="none" stroke="#4cc9f0" stroke-width="2.5"/><polyline points="50,148 67,148 67,165" fill="none" stroke="#9aa6c7" stroke-width="2"/><text x="26" y="116" fill="#eef1fa" font-size="16" font-weight="700">6</text><text x="112" y="188" fill="#eef1fa" font-size="16" font-weight="700">x</text><text x="130" y="98" fill="#eef1fa" font-size="16" font-weight="700">10</text></svg></div>',
+  options:["4 cm","16 cm","√136 cm","8 cm"], answer:3,
+  hint:"Ieškant statinio, kvadratas atimamas iš įžambinės kvadrato: x² = 10² − 6².",
+  steps:["x² = 10² − 6² = 100 − 36 = 64","x = √64 = 8 cm"],
+  why:"√136 gaunama sudėjus 100 + 36 – taip ieškoma įžambinės, o ne statinio. 4 cm – tiesiog 10 − 6. Patikra: 6² + 8² = 100 = 10² ✓."},
+ {tag:"Lygiagretainio plotas",
+  q:"Lygiagretainio pagrindas 9 cm, aukštinė į jį 6 cm, šoninė kraštinė 7 cm. Koks plotas?",
+  svg:'<div class="fig"><svg viewBox="0 0 320 190" width="340" role="img" aria-label="Lygiagretainis, pagrindas 9, aukštinė 6, kraštinė 7"><polygon points="30,150 192,150 257,42 95,42" fill="none" stroke="#4cc9f0" stroke-width="2.5"/><line x1="95" y1="42" x2="95" y2="150" stroke="#9aa6c7" stroke-width="2" stroke-dasharray="5 4"/><polyline points="95,135 110,135 110,150" fill="none" stroke="#9aa6c7" stroke-width="2"/><text x="102" y="100" fill="#eef1fa" font-size="16" font-weight="700">6</text><text x="40" y="92" fill="#eef1fa" font-size="16" font-weight="700">7</text><text x="104" y="173" fill="#eef1fa" font-size="16" font-weight="700">9</text></svg></div>',
+  options:["63 cm²","54 cm²","27 cm²","32 cm²"], answer:1,
+  hint:"Plotui reikia pagrindo ir aukštinės. Šoninė kraštinė čia – spąstai.",
+  steps:["S = a · h = 9 · 6 = 54 cm²"],
+  why:"63 cm² gaunama dauginant pagrindą iš šoninės kraštinės (9 · 7) – tai dažniausia klaida. 27 cm² būtų trikampio plotas (dar padalijus iš 2), o 32 – perimetras centimetrais, ne plotas."},
+ {tag:"Trapecijos plotas",
+  q:"Trapecijos pagrindai 8 cm ir 12 cm, aukštinė 5 cm. Koks plotas?",
+  svg:'<div class="fig"><svg viewBox="0 0 320 175" width="340" role="img" aria-label="Trapecija, pagrindai 8 ir 12, aukštinė 5"><polygon points="30,140 246,140 210,50 66,50" fill="none" stroke="#4cc9f0" stroke-width="2.5"/><line x1="66" y1="50" x2="66" y2="140" stroke="#9aa6c7" stroke-width="2" stroke-dasharray="5 4"/><polyline points="66,125 81,125 81,140" fill="none" stroke="#9aa6c7" stroke-width="2"/><text x="128" y="40" fill="#eef1fa" font-size="16" font-weight="700">8</text><text x="128" y="165" fill="#eef1fa" font-size="16" font-weight="700">12</text><text x="73" y="100" fill="#eef1fa" font-size="16" font-weight="700">5</text></svg></div>',
+  options:["100 cm²","60 cm²","50 cm²","40 cm²"], answer:2,
+  hint:"S = (a + b) : 2 · h. Nepamiršk padalyti pagrindų sumos iš 2.",
+  steps:["S = (8 + 12) : 2 · 5","S = 20 : 2 · 5 = 10 · 5 = 50 cm²"],
+  why:"100 cm² gaunama pamiršus dalybą iš 2. 60 cm² – padauginus tik didesnį pagrindą iš aukštinės (12 · 5), tarsi tai būtų stačiakampis."},
+ {tag:"Rombas · perimetras",
+  q:"Rombo įstrižainės 10 cm ir 24 cm. Koks rombo perimetras?",
+  svg:'<div class="fig"><svg viewBox="0 0 320 175" width="340" role="img" aria-label="Rombas su įstrižainėmis 10 ir 24"><polygon points="40,90 160,40 280,90 160,140" fill="none" stroke="#4cc9f0" stroke-width="2.5"/><line x1="40" y1="90" x2="280" y2="90" stroke="#9aa6c7" stroke-width="2" stroke-dasharray="5 4"/><line x1="160" y1="40" x2="160" y2="140" stroke="#9aa6c7" stroke-width="2" stroke-dasharray="5 4"/><text x="205" y="82" fill="#eef1fa" font-size="16" font-weight="700">24</text><text x="168" y="125" fill="#eef1fa" font-size="16" font-weight="700">10</text></svg></div>',
+  options:["68 cm","120 cm","26 cm","52 cm"], answer:3,
+  hint:"Įstrižainės dalija viena kitą pusiau ir yra statmenos. Pusės įstrižainių su kraštine sudaro statųjį trikampį.",
+  steps:["Pusės įstrižainių: 10 : 2 = 5 cm ir 24 : 2 = 12 cm",
+         "Kraštinė: √(5² + 12²) = √169 = 13 cm",
+         "P = 4 · 13 = 52 cm"],
+  why:"120 cm² būtų rombo plotas (10 · 24 : 2), o klausiama perimetro. 68 cm gaunama sudėjus įstrižaines ir padauginus iš 2, tarsi jos būtų kraštinės."},
+ {tag:"Apskritimo ilgis",
+  q:"Apskritimo spindulys 5 cm. Koks jo ilgis? (π ≈ 3,14)",
+  svg:'<div class="fig"><svg viewBox="0 0 320 195" width="340" role="img" aria-label="Apskritimas, spindulys 5"><circle cx="160" cy="95" r="70" fill="none" stroke="#4cc9f0" stroke-width="2.5"/><line x1="160" y1="95" x2="209" y2="46" stroke="#b8e62e" stroke-width="2.5"/><circle cx="160" cy="95" r="3.5" fill="#eef1fa"/><text x="186" y="62" fill="#eef1fa" font-size="16" font-weight="700">5 cm</text></svg></div>',
+  options:["15,7 cm","31,4 cm","78,5 cm","62,8 cm"], answer:1,
+  hint:"C = 2πr. Spindulys į formulę įeina du kartus.",
+  steps:["C = 2 · 3,14 · 5","C = 31,4 cm"],
+  why:"15,7 cm – tai πr, pamirštas daugiklis 2. 78,5 cm² būtų skritulio plotas (πr²), o 62,8 cm gaunama spinduliu palaikius skersmenį 10 cm."},
+ {tag:"Sudėtinės figūros plotas",
+  q:"Figūros matmenys pažymėti brėžinyje (cm). Koks jos plotas?",
+  svg:'<div class="fig"><svg viewBox="0 0 320 220" width="340" role="img" aria-label="L formos figūra, matmenys 6, 8, 10 ir 4"><polygon points="50,15 182,15 182,103 270,103 270,191 50,191" fill="none" stroke="#4cc9f0" stroke-width="2.5"/><line x1="50" y1="103" x2="182" y2="103" stroke="#9aa6c7" stroke-width="2" stroke-dasharray="5 4"/><text x="108" y="38" fill="#eef1fa" font-size="16" font-weight="700">6</text><text x="22" y="108" fill="#eef1fa" font-size="16" font-weight="700">8</text><text x="152" y="214" fill="#eef1fa" font-size="16" font-weight="700">10</text><text x="278" y="152" fill="#eef1fa" font-size="16" font-weight="700">4</text></svg></div>',
+  options:["80 cm²","56 cm²","64 cm²","40 cm²"], answer:2,
+  hint:"Brūkšninė linija dalija figūrą į du stačiakampius: apatinį 10 × 4 ir viršutinį 6 × 4.",
+  steps:["Apatinis stačiakampis: 10 · 4 = 40 cm²",
+         "Viršutinio aukštis: 8 − 4 = 4 cm, plotas 6 · 4 = 24 cm²",
+         "S = 40 + 24 = 64 cm²"],
+  why:"80 cm² būtų pilnas 10 × 8 stačiakampis, pamiršus iškirptą kampą. Patikra kitu būdu: 10 · 8 − 4 · 4 = 80 − 16 = 64 ✓."}
+];
+
+const CHECK = [
+ {tag:"Kampai prie lygiagrečių tiesių",
+  q:"Tiesės lygiagrečios, kampai 124° ir x yra vidaus kryžminiai. Kam lygus x?",
+  svg:'<div class="fig"><svg viewBox="0 0 320 180" width="340" role="img" aria-label="Lygiagrečios tiesės, kryžminiai kampai 124 laipsniai ir x"><line x1="20" y1="55" x2="300" y2="55" stroke="#4cc9f0" stroke-width="2.5"/><line x1="20" y1="125" x2="300" y2="125" stroke="#4cc9f0" stroke-width="2.5"/><line x1="200" y1="15" x2="120" y2="165" stroke="#eef1fa" stroke-width="2.5"/><polyline points="238,48 248,55 238,62" fill="none" stroke="#4cc9f0" stroke-width="2.5"/><polyline points="238,118 248,125 238,132" fill="none" stroke="#4cc9f0" stroke-width="2.5"/><text x="188" y="88" fill="#eef1fa" font-size="16" font-weight="700">124°</text><text x="104" y="118" fill="#b8e62e" font-size="17" font-weight="700">x</text></svg></div>',
+  options:["56°","124°","66°","180°"], answer:1,
+  steps:["Vidaus kryžminiai kampai prie lygiagrečių tiesių lygūs","x = 124°"]},
+ {tag:"Panašūs trikampiai · plotai",
+  q:"Dviejų panašių trikampių kraštinių santykis 2 : 3. Koks jų plotų santykis?",
+  options:["2 : 3","8 : 27","4 : 9","3 : 2"], answer:2,
+  steps:["Plotų santykis lygus kraštinių santykio kvadratui","2² : 3² = 4 : 9"]},
+ {tag:"Pitagoro teorema",
+  q:"Stačiojo trikampio statiniai 9 cm ir 12 cm. Kokia įžambinė?",
+  svg:'<div class="fig"><svg viewBox="0 0 320 205" width="340" role="img" aria-label="Statusis trikampis, statiniai 9 ir 12"><polygon points="45,175 213,175 45,49" fill="none" stroke="#4cc9f0" stroke-width="2.5"/><polyline points="45,158 62,158 62,175" fill="none" stroke="#9aa6c7" stroke-width="2"/><text x="20" y="116" fill="#eef1fa" font-size="16" font-weight="700">9</text><text x="120" y="198" fill="#eef1fa" font-size="16" font-weight="700">12</text><text x="138" y="102" fill="#b8e62e" font-size="17" font-weight="700">x</text></svg></div>',
+  options:["21 cm","15 cm","√63 cm","13 cm"], answer:1,
+  steps:["x² = 9² + 12² = 81 + 144 = 225","x = √225 = 15 cm"]},
+ {tag:"Skritulio plotas",
+  q:"Skritulio skersmuo 10 cm. Koks jo plotas? (π ≈ 3,14)",
+  svg:'<div class="fig"><svg viewBox="0 0 320 195" width="340" role="img" aria-label="Skritulys, skersmuo 10"><circle cx="160" cy="95" r="70" fill="none" stroke="#4cc9f0" stroke-width="2.5"/><line x1="90" y1="95" x2="230" y2="95" stroke="#b8e62e" stroke-width="2.5"/><circle cx="160" cy="95" r="3.5" fill="#eef1fa"/><text x="146" y="84" fill="#eef1fa" font-size="16" font-weight="700">10 cm</text></svg></div>',
+  options:["314 cm²","31,4 cm²","15,7 cm²","78,5 cm²"], answer:3,
+  steps:["r = 10 : 2 = 5 cm","S = πr² = 3,14 · 25 = 78,5 cm²"]},
+ {tag:"Sudėtinės figūros plotas",
+  q:"Figūra: stačiakampis 12 × 5 cm, ant jo trikampis, kurio pagrindas 12 cm, aukštinė 4 cm. Koks bendras plotas?",
+  svg:'<div class="fig"><svg viewBox="0 0 320 215" width="340" role="img" aria-label="Stačiakampis 12 ant 5 su trikampiu, aukštinė 4"><polygon points="52,95 268,95 160,23" fill="none" stroke="#4cc9f0" stroke-width="2.5"/><rect x="52" y="95" width="216" height="90" fill="none" stroke="#4cc9f0" stroke-width="2.5"/><line x1="160" y1="23" x2="160" y2="95" stroke="#9aa6c7" stroke-width="2" stroke-dasharray="5 4"/><text x="168" y="64" fill="#eef1fa" font-size="16" font-weight="700">4</text><text x="274" y="146" fill="#eef1fa" font-size="16" font-weight="700">5</text><text x="152" y="208" fill="#eef1fa" font-size="16" font-weight="700">12</text></svg></div>',
+  options:["84 cm²","108 cm²","60 cm²","72 cm²"], answer:0,
+  steps:["Stačiakampis: 12 · 5 = 60 cm²","Trikampis: 12 · 4 : 2 = 24 cm²","S = 60 + 24 = 84 cm²"]}
+];
+
+const GUIDED = [
+ {q:"1 žingsnis. Aukštinės dalija didesnį pagrindą į tris dalis: vidurinė lygi mažesniam pagrindui (6 cm), šoninės – vienodos. Kiek ilga kiekviena šoninė dalis?",
+  options:["(14 − 6) : 2 = 4 cm","14 − 6 = 8 cm","14 : 2 = 7 cm"],
+  answer:0, line:"Šoninė dalis: (14 − 6) : 2 = 4 cm",
+  ok:"Taip – perteklius 14 − 6 = 8 cm pasiskirsto abiem pusėms po lygiai.",
+  no:"Vidurinė dalis jau užima 6 cm iš 14 cm. Likusius 8 cm dalijasi du vienodi trikampiai – po pusę kiekvienam."},
+ {q:"2 žingsnis. Stačiajame trikampyje įžambinė 5 cm (šoninė kraštinė), vienas statinis 4 cm. Kokia aukštinė h?",
+  options:["h = √(5² + 4²)","h = 5 − 4 = 1 cm","h = √(5² − 4²) = 3 cm"],
+  answer:2, line:"h = √(5² − 4²) = √9 = 3 cm",
+  ok:"Taip – ieškant statinio, kvadratas atimamas. Gavome trikampį 3-4-5.",
+  no:"h yra statinis, o ne įžambinė, todėl pagal Pitagorą h² = 5² − 4². Atimti pačias kraštines (5 − 4) negalima."},
+ {q:"3 žingsnis. Pagrindai 14 cm ir 6 cm, aukštinė 3 cm. Koks trapecijos plotas?",
+  options:["(14 + 6) · 3 = 60 cm²","(14 + 6) : 2 · 3 = 30 cm²","14 · 3 = 42 cm²"],
+  answer:1, line:"S = (14 + 6) : 2 · 3 = 30 cm²",
+  ok:"Taip – pagrindų vidurkis (10 cm) padaugintas iš aukštinės.",
+  no:"Trapecijos formulėje pagrindų suma dalijama iš 2: S = (a + b) : 2 · h. Vien didesnio pagrindo neužtenka."}
+];
+
+/* ---------- Būsena / localStorage ---------- */
+const KEY = "korepetitorius-geometrija-v1";
+let state = {guidedDone:false, practice:null, check:null};
+try { const s = localStorage.getItem(KEY); if (s) state = Object.assign(state, JSON.parse(s)); } catch(e){}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} renderStatus(); }
+function resetAll(){ state = {guidedDone:false, practice:null, check:null}; save(); location.reload(); }
+
+function renderStatus(){
+  const el = document.getElementById("status");
+  const g = state.guidedDone ? '<span class="chip done">Pavyzdys <b>✓ įveiktas</b></span>'
+                             : '<span class="chip">Pavyzdys <b>dar neįveiktas</b></span>';
+  const p = state.practice ? '<span class="chip '+(state.practice.done?"done":"")+'">Praktika <b>'+
+              state.practice.firstTry+'/'+PRACTICE.length+' iš pirmo karto</b></span>'
+                           : '<span class="chip">Praktika <b>nepradėta</b></span>';
+  const c = state.check ? '<span class="chip '+(state.check.passed?"done":"")+'">Patikrinimas <b>'+
+              state.check.score+'/5 '+(state.check.passed?"✓ išlaikyta":"– dar neišlaikyta")+'</b></span>'
+                        : '<span class="chip">Patikrinimas <b>nepradėtas</b></span>';
+  el.innerHTML = g + p + c;
+}
+
+/* ---------- Navigacija ---------- */
+function go(id){
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("active", s.id === id));
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("active", b.dataset.sec === id));
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+document.querySelectorAll("#nav button").forEach(b => b.addEventListener("click", () => go(b.dataset.sec)));
+
+/* ---------- Vedamas pavyzdys ---------- */
+let gStep = 0;
+function renderGuided(){
+  const doneEl = document.getElementById("guided-done");
+  const qEl = document.getElementById("guided-q");
+  const optEl = document.getElementById("guided-options");
+  const fb = document.getElementById("guided-feedback");
+  const end = document.getElementById("guided-end");
+  fb.className = "feedback"; fb.innerHTML = "";
+  doneEl.innerHTML = GUIDED.slice(0, gStep).map((s,i) =>
+    '<li class="'+(i===GUIDED.length-1?"final":"")+'">'+s.line+'</li>').join("");
+  if (gStep >= GUIDED.length){
+    qEl.textContent = "";
+    optEl.innerHTML = "";
+    end.innerHTML = '<div class="feedback show good"><b>🎉 Išsprendei pats.</b> ' +
+      'Šis trijų žingsnių kelias – projekcija, Pitagoras, formulė – tinka beveik kiekvienam ' +
+      'trapecijos uždaviniui stojamajame.</div>' +
+      '<button class="btn" onclick="go(\'praktika\')">Dabar praktika: 10 uždavinių →</button>';
+    if (!state.guidedDone){ state.guidedDone = true; save(); }
+    return;
+  }
+  end.innerHTML = "";
+  const s = GUIDED[gStep];
+  qEl.textContent = s.q;
+  optEl.innerHTML = "";
+  s.options.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.textContent = opt;
+    b.onclick = () => {
+      if (i === s.answer){
+        b.classList.add("correct");
+        optEl.querySelectorAll("button").forEach(x => x.disabled = true);
+        fb.className = "feedback show good";
+        fb.innerHTML = "<b>" + s.ok + "</b><br><button class='btn' onclick='gStep++;renderGuided()'>Kitas žingsnis →</button>";
+      } else {
+        b.classList.add("wrong"); b.disabled = true;
+        fb.className = "feedback show hint";
+        fb.innerHTML = "<b>Ne visai.</b> " + s.no + " Bandyk dar kartą.";
+      }
+    };
+    optEl.appendChild(b);
+  });
+}
+
+/* ---------- Praktika ---------- */
+let pIdx = 0, pFirstTry = 0, pAttempts = 0;
+function startPractice(){ pIdx = 0; pFirstTry = 0; renderPractice(); }
+function renderPractice(){
+  const card = document.getElementById("practice-card");
+  document.getElementById("practice-bar").style.width = (pIdx / PRACTICE.length * 100) + "%";
+  if (pIdx >= PRACTICE.length){
+    document.getElementById("practice-bar").style.width = "100%";
+    state.practice = {done:true, firstTry:pFirstTry}; save();
+    card.innerHTML = '<div class="center"><h2>Praktika baigta</h2>' +
+      '<div class="result-score '+(pFirstTry>=7?"pass":"fail")+'">'+pFirstTry+'/'+PRACTICE.length+'</div>' +
+      '<p class="muted">tiek uždavinių išsprendei iš pirmo bandymo.</p>' +
+      (pFirstTry>=7 ? '<p>Stipru. Eik į patikrinimą – ten be užuominų, kaip egzamine.</p>'
+                    : '<p>Peržiūrėk teoriją ir pabandyk praktiką dar kartą – klaidos čia yra mokymosi dalis.</p>') +
+      '<button class="btn" onclick="go(\'patikrinimas\')">Patikrinimas →</button> ' +
+      '<button class="btn secondary" onclick="startPractice()">Kartoti praktiką</button></div>';
+    return;
+  }
+  pAttempts = 0;
+  const item = PRACTICE[pIdx];
+  card.innerHTML =
+    '<div class="qhead"><span>Uždavinys '+(pIdx+1)+' / '+PRACTICE.length+'</span>' +
+    '<span class="tag">'+item.tag+'</span></div>' +
+    '<p class="question">'+item.q+'</p>' + (item.svg || "") +
+    '<div class="options" id="p-options"></div>' +
+    '<div class="feedback" id="p-feedback"></div>';
+  const optEl = document.getElementById("p-options");
+  const fb = document.getElementById("p-feedback");
+  item.options.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.textContent = opt;
+    b.onclick = () => {
+      if (i === item.answer){
+        if (pAttempts === 0) pFirstTry++;
+        b.classList.add("correct");
+        optEl.querySelectorAll("button").forEach(x => x.disabled = true);
+        fb.className = "feedback show good";
+        fb.innerHTML = "<b>✓ Teisingai"+(pAttempts?" – iš antro bandymo":"")+".</b>" +
+          stepsHtml(item.steps) + '<div class="why-not">'+item.why+'</div>' +
+          '<button class="btn" onclick="pIdx++;renderPractice()">Kitas uždavinys →</button>';
+      } else {
+        pAttempts++;
+        b.classList.add("wrong"); b.disabled = true;
+        if (pAttempts === 1){
+          fb.className = "feedback show hint";
+          fb.innerHTML = "<b>💡 Užuomina:</b> " + item.hint + "<br>Bandyk dar kartą.";
+        } else {
+          optEl.querySelectorAll("button").forEach(x => x.disabled = true);
+          optEl.children[item.answer].classList.add("correct");
+          fb.className = "feedback show bad";
+          fb.innerHTML = "<b>Teisingas atsakymas: " + item.options[item.answer] + ".</b> Štai sprendimas:" +
+            stepsHtml(item.steps) + '<div class="why-not">'+item.why+'</div>' +
+            '<button class="btn" onclick="pIdx++;renderPractice()">Supratau, toliau →</button>';
+        }
+      }
+    };
+    optEl.appendChild(b);
+  });
+}
+function stepsHtml(steps){
+  return '<ol class="steps">' + steps.map((s,i) =>
+    '<li class="'+(i===steps.length-1?"final":"")+'">'+s+'</li>').join("") + '</ol>';
+}
+
+/* ---------- Patikrinimas ---------- */
+let cIdx = 0, cAnswers = [];
+function startCheck(){ cIdx = 0; cAnswers = []; renderCheck(); }
+function renderCheck(){
+  const card = document.getElementById("check-card");
+  document.getElementById("check-bar").style.width = (cIdx / CHECK.length * 100) + "%";
+  if (cIdx === 0 && cAnswers.length === 0 && !card.dataset.started){
+    card.innerHTML = '<h2>Patikrinimas</h2><p>5 klausimai, be užuominų – kaip egzamine. ' +
+      'Išlaikyta, jei teisingi bent <b>4 iš 5</b>. Atsakymus ir sprendimus pamatysi pabaigoje.</p>' +
+      '<button class="btn" onclick="document.getElementById(\'check-card\').dataset.started=1;renderCheck()">Pradėti</button>';
+    return;
+  }
+  if (cIdx >= CHECK.length){
+    document.getElementById("check-bar").style.width = "100%";
+    const score = CHECK.reduce((n,item,i) => n + (cAnswers[i] === item.answer ? 1 : 0), 0);
+    const passed = score >= 4;
+    state.check = {score:score, passed:passed}; save();
+    const weak = CHECK.filter((item,i) => cAnswers[i] !== item.answer);
+    let html = '<div class="center"><h2>Rezultatas</h2>' +
+      '<div class="result-score '+(passed?"pass":"fail")+'">'+score+'/5</div>' +
+      '<p>'+(passed ? '🎉 <b>Skyrius išlaikytas.</b> Geometrija tau paklūsta.'
+                    : 'Dar neišlaikyta – reikia bent 4. Tai normalu: peržiūrėk klaidas žemiau, pakartok praktiką ir bandyk vėl.')+'</p></div>';
+    if (weak.length){
+      html += '<h3>Silpnos vietos – į jas atkreipk dėmesį</h3><ul class="weak">' +
+        weak.map(item => '<li><b>'+item.tag+'</b></li>').join("") + '</ul>';
+    }
+    html += '<h3>Klausimų apžvalga</h3>' + CHECK.map((item,i) => {
+      const ok = cAnswers[i] === item.answer;
+      return '<div class="feedback show '+(ok?"good":"bad")+'" style="margin-bottom:10px">' +
+        '<b>'+(ok?"✓":"✗")+' '+item.q+'</b><br>Tavo atsakymas: '+item.options[cAnswers[i]] +
+        (ok ? '' : '<br>Teisingas: <b>'+item.options[item.answer]+'</b>') +
+        stepsHtml(item.steps) + '</div>';
+    }).join("");
+    html += '<button class="btn secondary" onclick="delete document.getElementById(\'check-card\').dataset.started;startCheck()">Bandyt iš naujo</button>';
+    card.innerHTML = html;
+    return;
+  }
+  const item = CHECK[cIdx];
+  card.innerHTML =
+    '<div class="qhead"><span>Klausimas '+(cIdx+1)+' / '+CHECK.length+'</span>' +
+    '<span class="tag">'+item.tag+'</span></div>' +
+    '<p class="question">'+item.q+'</p>' + (item.svg || "") +
+    '<div class="options" id="c-options"></div>';
+  const optEl = document.getElementById("c-options");
+  item.options.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.textContent = opt;
+    b.onclick = () => { cAnswers[cIdx] = i; cIdx++; renderCheck(); };
+    optEl.appendChild(b);
+  });
+}
+
+/* ---------- Startas ---------- */
+renderStatus();
+renderGuided();
+renderPractice();
+renderCheck();
+</script>
+</body>
+</html>

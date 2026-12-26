@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rašyba · Lietuvių kalba · 8 klasė</title>
+<style>
+  :root{
+    --bg:#0e1220; --card:#171d31; --card2:#1e2742; --line:#2b3657;
+    --text:#eef1fa; --muted:#9aa6c7; --accent:#b8e62e; --accent2:#4cc9f0;
+    --bad:#ff6b6b; --good:#51d88a; --warn:#ffb84d; --radius:18px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  body{margin:0; background:radial-gradient(900px 500px at 85% -10%, #23305c 0%, var(--bg) 55%);
+       color:var(--text); font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+       font-size:17px; line-height:1.55}
+  .wrap{max-width:720px; margin:0 auto; padding:20px 16px 64px}
+  header .kicker{color:var(--accent); font-weight:700; letter-spacing:.14em; font-size:12px; text-transform:uppercase}
+  h1{font-size:34px; line-height:1.15; margin:6px 0 8px}
+  .sub{color:var(--muted); margin:0 0 18px}
+  .status{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px}
+  .chip{background:var(--card); border:1px solid var(--line); border-radius:999px;
+        padding:7px 13px; font-size:14px; color:var(--muted)}
+  .chip b{color:var(--text)}
+  .chip.done{border-color:var(--good); color:var(--good)}
+  .chip.done b{color:var(--good)}
+  nav{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:20px; position:sticky; top:10px; z-index:5}
+  nav button{background:var(--card); color:var(--muted); border:1px solid var(--line);
+             border-radius:14px; padding:12px 4px; font-size:14px; font-weight:700; cursor:pointer}
+  nav button.active{background:var(--accent); color:#141a05; border-color:var(--accent)}
+  section{display:none}
+  section.active{display:block; animation:fade .25s ease}
+  @keyframes fade{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+        padding:22px; margin-bottom:16px}
+  .card h2{margin:0 0 12px; font-size:22px}
+  .card h3{margin:20px 0 8px; font-size:18px; color:var(--accent2)}
+  .card p{margin:0 0 12px}
+  .muted{color:var(--muted)}
+  .formula{background:var(--card2); border:1px solid var(--line); border-radius:14px;
+           padding:16px; text-align:center; font-size:20px; font-weight:700; margin:14px 0}
+  .hl{color:var(--accent); font-weight:900}
+  .steps{margin:12px 0; padding:0; list-style:none}
+  .steps li{background:var(--card2); border-left:4px solid var(--accent2); border-radius:10px;
+            padding:10px 14px; margin-bottom:8px}
+  .steps li .why{display:block; color:var(--muted); font-size:14px; margin-top:2px}
+  .steps li.final{border-left-color:var(--accent); font-weight:800; font-size:18px}
+  .alert{border:1px solid var(--warn); background:rgba(255,184,77,.08); border-radius:14px; padding:14px 16px; margin:14px 0}
+  .alert b{color:var(--warn)}
+  .rule{display:flex; gap:12px; margin-bottom:14px}
+  .rule .n{flex:0 0 30px; height:30px; border-radius:50%; background:var(--accent); color:#141a05;
+           font-weight:800; display:flex; align-items:center; justify-content:center; margin-top:2px}
+  .qhead{display:flex; justify-content:space-between; align-items:center; color:var(--muted);
+         font-size:14px; font-weight:700; margin-bottom:10px}
+  .tag{color:var(--accent2); text-transform:uppercase; letter-spacing:.08em; font-size:12px}
+  .question{font-size:20px; font-weight:700; margin:0 0 18px}
+  .options{display:grid; gap:10px}
+  .options button{background:var(--card2); color:var(--text); border:1.5px solid var(--line);
+                  border-radius:14px; padding:15px 16px; font-size:17px; font-weight:600;
+                  text-align:left; cursor:pointer}
+  .options button:active{transform:scale(.99)}
+  .options button.correct{border-color:var(--good); background:rgba(81,216,138,.13)}
+  .options button.wrong{border-color:var(--bad); background:rgba(255,107,107,.12); opacity:.75}
+  .options button:disabled{cursor:default}
+  .feedback{margin-top:16px; border-radius:14px; padding:14px 16px; display:none}
+  .feedback.show{display:block}
+  .feedback.good{background:rgba(81,216,138,.1); border:1px solid var(--good)}
+  .feedback.hint{background:rgba(255,184,77,.09); border:1px solid var(--warn)}
+  .feedback.bad{background:rgba(255,107,107,.09); border:1px solid var(--bad)}
+  .feedback .steps li{background:rgba(0,0,0,.18)}
+  .why-not{color:var(--muted); font-size:15px; margin-top:10px}
+  .btn{display:inline-block; background:var(--accent); color:#141a05; border:none; border-radius:14px;
+       padding:14px 22px; font-size:16px; font-weight:800; cursor:pointer; margin-top:16px}
+  .btn.secondary{background:transparent; color:var(--accent2); border:1.5px solid var(--accent2)}
+  .bar{height:8px; background:var(--card2); border-radius:99px; overflow:hidden; margin-bottom:18px}
+  .bar i{display:block; height:100%; background:var(--accent); border-radius:99px; transition:width .35s ease}
+  .result-score{font-size:52px; font-weight:900; text-align:center; margin:8px 0}
+  .result-score.pass{color:var(--good)} .result-score.fail{color:var(--warn)}
+  .center{text-align:center}
+  ul.weak{margin:8px 0; padding-left:20px}
+  .reset{background:none; border:none; color:var(--muted); text-decoration:underline; font-size:13px; cursor:pointer; padding:0}
+  footer{color:var(--muted); font-size:13px; text-align:center; margin-top:28px}
+  .back{display:inline-block; color:var(--accent2); text-decoration:none; font-weight:700;
+        font-size:15px; margin-bottom:14px; padding:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="index.html">← Pradžia</a>
+    <div class="kicker">Lietuvių kalba · 8 klasė · Stojamasis į gimnaziją</div>
+    <h1>Rašyba</h1>
+    <p class="sub">Nosinės raidės, dvigarsiai, priebalsiai, didžiosios raidės ir rašymas kartu ar atskirai – pagal Vilniaus licėjaus stojamojo egzamino lietuvių kalbos programą (rašyba, skyryba, kirčiavimas, kalbos dalys). Tikslas: ne spėlioti, o patikrinti klausimu ar giminišku žodžiu.</p>
+    <div class="status" id="status"></div>
+  </header>
+
+  <nav id="nav">
+    <button data-sec="teorija" class="active">1. Teorija</button>
+    <button data-sec="vedamas">2. Pavyzdys</button>
+    <button data-sec="praktika">3. Praktika</button>
+    <button data-sec="patikrinimas">4. Patikrinimas</button>
+  </nav>
+
+  <!-- ============ 1. TEORIJA ============ -->
+  <section id="teorija" class="active">
+    <div class="card">
+      <h2>Penkios taisyklės, kurios išsprendžia daugumą atvejų</h2>
+      <p>Rašyba nėra spėliojimas „kaip girdžiu, taip rašau“. Daugumą žodžių patikrina
+      <b>klausimas</b> (ką? ko? kieno?) arba <b>giminiškas žodis</b>. Štai penkios dažniausios
+      situacijos stojamajame.</p>
+
+      <div class="rule"><div class="n">1</div><div><b>Nosinės raidės ą, ę, į, ų.</b>
+        Jos dažniausiai rašomos <b>vienaskaitos galininke</b> (ką?) ir
+        <b>daugiskaitos kilmininke</b> (ko? kieno?).
+        <div class="formula">Skaitau knyg<span class="hl">ą</span>. Matau ses<span class="hl">ę</span>,
+        brol<span class="hl">į</span> ir sūn<span class="hl">ų</span>.</div>
+        <span class="muted">Daugiskaitos kilmininkas: daug knyg<span class="hl">ų</span>,
+        daug mokini<span class="hl">ų</span>. Nosinės būna ir šaknyje – jas rodo giminiški žodžiai:
+        <b>ą</b>žuolas, t<b>ę</b>sti, gr<b>į</b>žti, si<b>ų</b>sti.</span></div></div>
+
+      <div class="rule"><div class="n">2</div><div><b>Dvigarsiai ir ilgieji balsiai.</b>
+        Dvigarsiai <b>ie, uo, ai, ei, au</b> rašomi dviem raidėmis, nors tariami kaip vienas garsas.
+        Ilgieji balsiai žymimi raidėmis <b>y, ū, ė, o</b>.
+        <div class="formula">p<span class="hl">ie</span>nas · d<span class="hl">uo</span>na ·
+        l<span class="hl">ai</span>kas · s<span class="hl">au</span>lė</div>
+        <span class="muted">Ilgieji: r<span class="hl">y</span>tas, r<span class="hl">ū</span>kas,
+        t<span class="hl">ė</span>vas. Jei garsas ilgas, vienos trumpos raidės (i, u, e) neužtenka.</span></div></div>
+
+      <div class="rule"><div class="n">3</div><div><b>Priebalsių supanašėjimas ir supaprastėjimas.</b>
+        Tariame vienaip, rašome pagal giminišką žodį: skardusis priebalsis prieš duslųjį
+        tariamas dusliai, bet rašomas toks, koks yra šaknyje.
+        <div class="formula">dir<span class="hl">b</span>ti (dirba) · ve<span class="hl">ž</span>ti (veža) ·
+        bė<span class="hl">g</span>ti (bėga)</div>
+        <span class="muted">Tas pat priešdėliuose: a<span class="hl">t</span>duoti, u<span class="hl">ž</span>kasti.
+        Susidūrus keliems priebalsiams, tarime garsas gali susilpnėti, bet rašomos visos raidės:
+        džiau<span class="hl">gsm</span>as, vei<span class="hl">ksm</span>as, rū<span class="hl">gšt</span>is.</span></div></div>
+
+      <div class="rule"><div class="n">4</div><div><b>Didžiosios raidės.</b>
+        Tikriniai vardai rašomi didžiąja: žmonių vardai, miestai, upės, šalys.
+        Knygų ir kūrinių pavadinimai – kabutėse, didžiąja rašomas pirmasis žodis.
+        <div class="formula"><span class="hl">J</span>onas gyvena <span class="hl">V</span>ilniuje
+        prie <span class="hl">N</span>emuno.</div>
+        <span class="muted">Pavadinimas: „<span class="hl">M</span>ažasis princas“.
+        Įstaigos pavadinime didžiąja rašomas tik tikrinis žodis: Vilniaus licėjus.
+        Mažąja rašomi mėnesiai, savaitės dienos ir kalbos: sausis, pirmadienis, lietuvių kalba.</span></div></div>
+
+      <div class="rule"><div class="n">5</div><div><b>Rašymas kartu ir atskirai.</b>
+        Dalelytė <b>ne</b> su veiksmažodžiais ir dauguma žodžių rašoma kartu, o
+        <b>prielinksniai</b> visada rašomi atskirai nuo kito žodžio.
+        <div class="formula"><span class="hl">ne</span>ina · <span class="hl">ne</span>moka ·
+        <span class="hl">į</span> mokyklą · <span class="hl">prie</span> namo</div>
+        <span class="muted">Kartu: kadangi, todėl, nelaimė, perrašyti.
+        Atskirai: vis tiek, taip pat, dėl to. Jei yra priešprieša, „ne“ rašoma atskirai:
+        ne aš, o jis.</span></div></div>
+
+      <div class="alert"><b>⚠️ Dažni spąstai:</b> žodyje <b>ačiū</b> rašoma <b>ū</b>, o ne ų.
+        Palygink: s<span class="hl">ū</span>nus (šaknyje ilgas ū), bet matau sūn<span class="hl">ų</span>
+        (galininke nosinė ų). Klausimas „ką?“ iškart parodo, kur reikia nosinės.</div>
+
+      <button class="btn" onclick="go('vedamas')">Supratau – einam prie pavyzdžio →</button>
+    </div>
+  </section>
+
+  <!-- ============ 2. VEDAMAS PAVYZDYS ============ -->
+  <section id="vedamas">
+    <div class="card">
+      <h2>Vedamas pavyzdys</h2>
+      <p class="muted">Sakinys su trimis praleistomis galūnėmis. Kiekviename žingsnyje pasirink žodį ir pagalvok, koks klausimas jį patikrina. Suklydus – nieko baisaus, bandyk dar kartą.</p>
+      <div class="formula" id="guided-eq">Ses_ skaito knyg_ apie Vilni_.</div>
+      <ol class="steps" id="guided-done"></ol>
+      <p class="question" id="guided-q"></p>
+      <div class="options" id="guided-options"></div>
+      <div class="feedback" id="guided-feedback"></div>
+      <div id="guided-end"></div>
+    </div>
+  </section>
+
+  <!-- ============ 3. PRAKTIKA ============ -->
+  <section id="praktika">
+    <div class="bar"><i id="practice-bar" style="width:0%"></i></div>
+    <div class="card" id="practice-card"></div>
+  </section>
+
+  <!-- ============ 4. PATIKRINIMAS ============ -->
+  <section id="patikrinimas">
+    <div class="bar"><i id="check-bar" style="width:0%"></i></div>
+    <div class="card" id="check-card"></div>
+  </section>
+
+  <footer>
+    Pažanga saugoma šiame įrenginyje. <button class="reset" onclick="resetAll()">Ištrinti pažangą</button>
+  </footer>
+</div>
+
+<script>
+"use strict";
+const PRACTICE = [
+ {
+  "tag": "Nosinė · galininkas",
+  "q": "Kuris žodis įrašytinas? „Matau ___.“",
+  "options": [
+   "sesę",
+   "sese",
+   "sesė",
+   "sesės"
+  ],
+  "answer": 0,
+  "hint": "Paklausk: matau ką? Tai vienaskaitos galininkas.",
+  "steps": [
+   "Matau ką? – sesę. Tai galininkas.",
+   "Vienaskaitos galininke rašoma nosinė ę."
+  ],
+  "why": "„Sesė“ yra vardininkas (kas?), „sesės“ – kilmininkas (ko?). „Sese“ be nosinės galininke nerašoma."
+ },
+ {
+  "tag": "Nosinė · daugiskaitos kilmininkas",
+  "q": "Kuris žodis įrašytinas? „Klasėje daug ___.“",
+  "options": [
+   "mokiniu",
+   "mokinių",
+   "mokiniai",
+   "mokinius"
+  ],
+  "answer": 1,
+  "hint": "Po žodžio „daug“ klausiama: daug ko?",
+  "steps": [
+   "Daug ko? – mokinių. Tai daugiskaitos kilmininkas.",
+   "Daugiskaitos kilmininke rašoma nosinė ų."
+  ],
+  "why": "„Mokiniai“ – vardininkas, „mokinius“ – galininkas. „Mokiniu“ be nosinės šioje formoje nerašoma."
+ },
+ {
+  "tag": "Nosinė · šaknis",
+  "q": "Kuris žodis parašytas teisingai?",
+  "options": [
+   "gryžti",
+   "grižti",
+   "grįžti",
+   "grįšti"
+  ],
+  "answer": 2,
+  "hint": "Prisimink giminišką žodį „grąžinti“ – jame taip pat nosinė.",
+  "steps": [
+   "Giminiškas žodis grąžinti rodo nosinę šaknyje.",
+   "Todėl rašoma grįžti – su nosine į ir priebalsiu ž."
+  ],
+  "why": "„Gryžti“ ir „grižti“ neturi nosinės, o „grįšti“ – neteisingas priebalsis: šaknyje yra ž (grįžta)."
+ },
+ {
+  "tag": "Ilgasis balsis ū",
+  "q": "Kuris žodis parašytas teisingai?",
+  "options": [
+   "rukas",
+   "rųkas",
+   "rėkas",
+   "rūkas"
+  ],
+  "answer": 3,
+  "hint": "Garsas ilgas. Ar čia galūnė, kur rašoma nosinė?",
+  "steps": [
+   "Žodyje rūkas balsis ilgas – rašoma ū.",
+   "Nosinė ų čia nerašoma: tai ne galininko ar kilmininko galūnė."
+  ],
+  "why": "„Rukas“ su trumpu u – neteisinga, garsas ilgas. „Rųkas“ su nosine – taip pat klaida, kaip ir ačiū rašoma su ū."
+ },
+ {
+  "tag": "Dvigarsis uo",
+  "q": "Kuris žodis parašytas teisingai?",
+  "options": [
+   "duona",
+   "dūna",
+   "dona",
+   "duonna"
+  ],
+  "answer": 0,
+  "hint": "Garsas tariamas kaip vienas, bet užrašomas dviem raidėmis.",
+  "steps": [
+   "Žodyje duona yra dvigarsis uo.",
+   "Dvigarsis rašomas dviem raidėmis: d-u-o-n-a."
+  ],
+  "why": "„Dūna“ ir „dona“ praleidžia vieną dvigarsio dalį, o „duonna“ turi nereikalingą dvigubą n."
+ },
+ {
+  "tag": "Ilgasis balsis y",
+  "q": "Kuris žodis parašytas teisingai?",
+  "options": [
+   "ritas",
+   "rytas",
+   "rįtas",
+   "rytass"
+  ],
+  "answer": 1,
+  "hint": "Pirmasis balsis ilgas. Kuri raidė žymi ilgą i garsą?",
+  "steps": [
+   "Žodyje rytas pirmasis balsis ilgas.",
+   "Ilgas i garsas žymimas raide y."
+  ],
+  "why": "„Ritas“ su trumpu i ir „rįtas“ su nosine – klaidos. „Rytass“ turi nereikalingą dvigubą s."
+ },
+ {
+  "tag": "Priebalsių supanašėjimas",
+  "q": "Kuris žodis parašytas teisingai?",
+  "options": [
+   "dirpti",
+   "dirbti",
+   "dyrbti",
+   "dirbtti"
+  ],
+  "answer": 1,
+  "hint": "Nors tariame beveik „dirpti“, patikrink giminišką žodį: jis dirba.",
+  "steps": [
+   "Giminiškas žodis dirba rodo šaknies priebalsį b.",
+   "Prieš t jis tariamas dusliai, bet rašomas b: dirbti."
+  ],
+  "why": "„Dirpti“ rašoma pagal tarimą – tai klaida. „Dyrbti“ turi neteisingą balsį, „dirbtti“ – dvigubą t."
+ },
+ {
+  "tag": "Priebalsių supanašėjimas",
+  "q": "Kuris žodis parašytas teisingai?",
+  "options": [
+   "vešti",
+   "vėžti",
+   "vežti",
+   "vežtti"
+  ],
+  "answer": 2,
+  "hint": "Patikrink giminišką žodį: jis veža.",
+  "steps": [
+   "Giminiškas žodis veža rodo šaknies priebalsį ž.",
+   "Prieš t jis tariamas dusliai, bet rašomas ž: vežti."
+  ],
+  "why": "„Vešti“ rašoma pagal tarimą – klaida. „Vėžti“ turi neteisingą balsį, „vežtti“ – dvigubą t."
+ },
+ {
+  "tag": "Didžiosios raidės",
+  "q": "Kuris sakinys parašytas teisingai?",
+  "options": [
+   "Gyvenu Vilniuje, prie Nemuno.",
+   "Gyvenu vilniuje, prie nemuno.",
+   "Gyvenu Vilniuje, prie nemuno.",
+   "Gyvenu vilniuje, prie Nemuno."
+  ],
+  "answer": 0,
+  "hint": "Miesto ir upės pavadinimai – tikriniai vardai.",
+  "steps": [
+   "Vilnius – miesto pavadinimas, rašomas didžiąja.",
+   "Nemunas – upės pavadinimas, taip pat didžiąja."
+  ],
+  "why": "Kituose variantuose vienas ar abu tikriniai vardai parašyti mažąja raide."
+ },
+ {
+  "tag": "Kartu / atskirai · ne",
+  "q": "Kuris sakinys parašytas teisingai?",
+  "options": [
+   "Jis ne eina į mokyklą.",
+   "Jis neina į mokyklą.",
+   "Jis ne- eina į mokyklą.",
+   "Jis neiną į mokyklą."
+  ],
+  "answer": 1,
+  "hint": "Dalelytė „ne“ su veiksmažodžiu – kartu ar atskirai?",
+  "steps": [
+   "„Ne“ su veiksmažodžiais rašoma kartu: neina.",
+   "Prielinksnis „į“ rašomas atskirai: į mokyklą."
+  ],
+  "why": "„Ne eina“ atskirai rašoma tik esant priešpriešai (ne eina, o bėga). „Neiną“ su nosine – klaida, čia ne galininkas."
+ }
+];
+
+const CHECK = [
+ {
+  "tag": "Nosinė · galininkas",
+  "q": "Kuris žodis įrašytinas? „Skaitau ___.“",
+  "options": [
+   "knygą",
+   "knyga",
+   "knygė",
+   "knygos"
+  ],
+  "answer": 0,
+  "steps": [
+   "Skaitau ką? – knygą. Tai galininkas.",
+   "Vienaskaitos galininke rašoma nosinė ą."
+  ]
+ },
+ {
+  "tag": "Ilgasis balsis ė",
+  "q": "Kuris žodis parašytas teisingai?",
+  "options": [
+   "tevas",
+   "tėvas",
+   "tėvąs",
+   "tėvass"
+  ],
+  "answer": 1,
+  "steps": [
+   "Žodyje tėvas balsis ilgas.",
+   "Ilgas e garsas žymimas raide ė."
+  ]
+ },
+ {
+  "tag": "Priebalsių supanašėjimas",
+  "q": "Kuris žodis parašytas teisingai?",
+  "options": [
+   "bėkti",
+   "begti",
+   "bėgti",
+   "bėgtti"
+  ],
+  "answer": 2,
+  "steps": [
+   "Giminiškas žodis bėga rodo šaknies priebalsį g.",
+   "Prieš t jis tariamas dusliai, bet rašomas g: bėgti."
+  ]
+ },
+ {
+  "tag": "Didžiosios raidės · mėnesiai",
+  "q": "Kuris sakinys parašytas teisingai?",
+  "options": [
+   "Mokykla prasideda Rugsėjį.",
+   "Mokykla Prasideda rugsėjį.",
+   "Mokykla prasideda rugsėjį.",
+   "mokykla prasideda rugsėjį."
+  ],
+  "answer": 2,
+  "steps": [
+   "Mėnesių pavadinimai rašomi mažąja raide: rugsėjį.",
+   "Sakinio pradžia – didžiąja: Mokykla."
+  ]
+ },
+ {
+  "tag": "Kartu / atskirai · vis tiek",
+  "q": "Kuris sakinys parašytas teisingai?",
+  "options": [
+   "Vistiek ateisiu rytoj.",
+   "Vis tiek ateisiu rytoj.",
+   "Vis-tiek ateisiu rytoj.",
+   "Vis tiek ateisiu Rytoj."
+  ],
+  "answer": 1,
+  "steps": [
+   "„Vis tiek“ rašoma dviem žodžiais – atskirai.",
+   "„Rytoj“ nėra tikrinis vardas, rašomas mažąja."
+  ]
+ }
+];
+
+const GUIDED = [
+ {
+  "q": "1 žingsnis. Sakinys: „Ses_ skaito knyg_ apie Vilni_.“ Koks pirmas žodis?",
+  "options": [
+   "sesė",
+   "sesę",
+   "sese"
+  ],
+  "answer": 0,
+  "line": "Sesė skaito knyg_ apie Vilni_.",
+  "ok": "Taip – „kas skaito?“ – sesė. Tai vardininkas, nosinės čia nereikia, rašoma ė.",
+  "no": "Paklausk: kas skaito? Vardininke nosinės nerašomos – čia ilgas balsis ė."
+ },
+ {
+  "q": "2 žingsnis. „Sesė skaito knyg_ apie Vilni_.“ Koks antras žodis?",
+  "options": [
+   "knyga",
+   "knygą",
+   "knygos"
+  ],
+  "answer": 1,
+  "line": "Sesė skaito knygą apie Vilni_.",
+  "ok": "Taip – „skaito ką?“ – knygą. Vienaskaitos galininke rašoma nosinė ą.",
+  "no": "Paklausk: skaito ką? Galininko galūnėje rašoma nosinė raidė."
+ },
+ {
+  "q": "3 žingsnis. „Sesė skaito knygą apie Vilni_.“ Koks paskutinis žodis?",
+  "options": [
+   "vilniu",
+   "Vilnius",
+   "Vilnių"
+  ],
+  "answer": 2,
+  "line": "Sesė skaito knygą apie Vilnių.",
+  "ok": "Taip – „apie ką?“ – Vilnių: galininke nosinė į, o miesto pavadinimas rašomas didžiąja raide.",
+  "no": "Čia du dalykai iš karto: „apie ką?“ – galininkas su nosine, ir miestas – tikrinis vardas didžiąja raide."
+ }
+];
+
+const GUIDED_END = "<b>🎉 Sakinys sutvarkytas.</b> Trys galūnės – trys patikrinimai: kas? (sesė), ką? (knygą), apie ką? (Vilnių).";
+
+/* ---------- Būsena / localStorage ---------- */
+const KEY = "korepetitorius-rasyba-v1";
+let state = {guidedDone:false, practice:null, check:null};
+try { const s = localStorage.getItem(KEY); if (s) state = Object.assign(state, JSON.parse(s)); } catch(e){}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} renderStatus(); }
+function resetAll(){ state = {guidedDone:false, practice:null, check:null}; save(); location.reload(); }
+
+function renderStatus(){
+  const el = document.getElementById("status");
+  const g = state.guidedDone ? '<span class="chip done">Pavyzdys <b>✓ įveiktas</b></span>'
+                             : '<span class="chip">Pavyzdys <b>dar neįveiktas</b></span>';
+  const p = state.practice ? '<span class="chip '+(state.practice.done?"done":"")+'">Praktika <b>'+
+              state.practice.firstTry+'/'+PRACTICE.length+' iš pirmo karto</b></span>'
+                           : '<span class="chip">Praktika <b>nepradėta</b></span>';
+  const c = state.check ? '<span class="chip '+(state.check.passed?"done":"")+'">Patikrinimas <b>'+
+              state.check.score+'/5 '+(state.check.passed?"✓ išlaikyta":"– dar neišlaikyta")+'</b></span>'
+                        : '<span class="chip">Patikrinimas <b>nepradėtas</b></span>';
+  el.innerHTML = g + p + c;
+}
+
+/* ---------- Navigacija ---------- */
+function go(id){
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("active", s.id === id));
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("active", b.dataset.sec === id));
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+document.querySelectorAll("#nav button").forEach(b => b.addEventListener("click", () => go(b.dataset.sec)));
+
+/* ---------- Vedamas pavyzdys ---------- */
+let gStep = 0;
+function renderGuided(){
+  const doneEl = document.getElementById("guided-done");
+  const qEl = document.getElementById("guided-q");
+  const optEl = document.getElementById("guided-options");
+  const fb = document.getElementById("guided-feedback");
+  const end = document.getElementById("guided-end");
+  fb.className = "feedback"; fb.innerHTML = "";
+  doneEl.innerHTML = GUIDED.slice(0, gStep).map((s,i) =>
+    '<li class="'+(i===GUIDED.length-1?"final":"")+'">'+s.line+'</li>').join("");
+  if (gStep >= GUIDED.length){
+    qEl.textContent = "";
+    optEl.innerHTML = "";
+    end.innerHTML = '<div class="feedback show good">' + GUIDED_END + '</div>' +
+      '<button class="btn" onclick="go(\'praktika\')">Dabar praktika: 10 uždavinių →</button>';
+    if (!state.guidedDone){ state.guidedDone = true; save(); }
+    return;
+  }
+  end.innerHTML = "";
+  const s = GUIDED[gStep];
+  qEl.textContent = s.q;
+  optEl.innerHTML = "";
+  s.options.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.textContent = opt;
+    b.onclick = () => {
+      if (i === s.answer){
+        b.classList.add("correct");
+        optEl.querySelectorAll("button").forEach(x => x.disabled = true);
+        fb.className = "feedback show good";
+        fb.innerHTML = "<b>" + s.ok + "</b><br><button class='btn' onclick='gStep++;renderGuided()'>Kitas žingsnis →</button>";
+      } else {
+        b.classList.add("wrong"); b.disabled = true;
+        fb.className = "feedback show hint";
+        fb.innerHTML = "<b>Ne visai.</b> " + s.no + " Bandyk dar kartą.";
+      }
+    };
+    optEl.appendChild(b);
+  });
+}
+
+/* ---------- Praktika ---------- */
+let pIdx = 0, pFirstTry = 0, pAttempts = 0;
+function startPractice(){ pIdx = 0; pFirstTry = 0; renderPractice(); }
+function renderPractice(){
+  const card = document.getElementById("practice-card");
+  document.getElementById("practice-bar").style.width = (pIdx / PRACTICE.length * 100) + "%";
+  if (pIdx >= PRACTICE.length){
+    document.getElementById("practice-bar").style.width = "100%";
+    state.practice = {done:true, firstTry:pFirstTry}; save();
+    card.innerHTML = '<div class="center"><h2>Praktika baigta</h2>' +
+      '<div class="result-score '+(pFirstTry>=7?"pass":"fail")+'">'+pFirstTry+'/'+PRACTICE.length+'</div>' +
+      '<p class="muted">tiek uždavinių išsprendei iš pirmo bandymo.</p>' +
+      (pFirstTry>=7 ? '<p>Stipru. Eik į patikrinimą – ten be užuominų, kaip egzamine.</p>'
+                    : '<p>Peržiūrėk teoriją ir pabandyk praktiką dar kartą – klaidos čia yra mokymosi dalis.</p>') +
+      '<button class="btn" onclick="go(\'patikrinimas\')">Patikrinimas →</button> ' +
+      '<button class="btn secondary" onclick="startPractice()">Kartoti praktiką</button></div>';
+    return;
+  }
+  pAttempts = 0;
+  const item = PRACTICE[pIdx];
+  card.innerHTML =
+    '<div class="qhead"><span>Uždavinys '+(pIdx+1)+' / '+PRACTICE.length+'</span>' +
+    '<span class="tag">'+item.tag+'</span></div>' +
+    '<p class="question">'+item.q+'</p><div class="options" id="p-options"></div>' +
+    '<div class="feedback" id="p-feedback"></div>';
+  const optEl = document.getElementById("p-options");
+  const fb = document.getElementById("p-feedback");
+  item.options.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.textContent = opt;
+    b.onclick = () => {
+      if (i === item.answer){
+        if (pAttempts === 0) pFirstTry++;
+        b.classList.add("correct");
+        optEl.querySelectorAll("button").forEach(x => x.disabled = true);
+        fb.className = "feedback show good";
+        fb.innerHTML = "<b>✓ Teisingai"+(pAttempts?" – iš antro bandymo":"")+".</b>" +
+          stepsHtml(item.steps) + '<div class="why-not">'+item.why+'</div>' +
+          '<button class="btn" onclick="pIdx++;renderPractice()">Kitas uždavinys →</button>';
+      } else {
+        pAttempts++;
+        b.classList.add("wrong"); b.disabled = true;
+        if (pAttempts === 1){
+          fb.className = "feedback show hint";
+          fb.innerHTML = "<b>💡 Užuomina:</b> " + item.hint + "<br>Bandyk dar kartą.";
+        } else {
+          optEl.querySelectorAll("button").forEach(x => x.disabled = true);
+          optEl.children[item.answer].classList.add("correct");
+          fb.className = "feedback show bad";
+          fb.innerHTML = "<b>Teisingas atsakymas: " + item.options[item.answer] + "</b>" +
+            stepsHtml(item.steps) + '<div class="why-not">'+item.why+'</div>' +
+            '<button class="btn" onclick="pIdx++;renderPractice()">Supratau, toliau →</button>';
+        }
+      }
+    };
+    optEl.appendChild(b);
+  });
+}
+function stepsHtml(steps){
+  return '<ol class="steps">' + steps.map((s,i) =>
+    '<li class="'+(i===steps.length-1?"final":"")+'">'+s+'</li>').join("") + '</ol>';
+}
+
+/* ---------- Patikrinimas ---------- */
+let cIdx = 0, cAnswers = [];
+function startCheck(){ cIdx = 0; cAnswers = []; renderCheck(); }
+function renderCheck(){
+  const card = document.getElementById("check-card");
+  document.getElementById("check-bar").style.width = (cIdx / CHECK.length * 100) + "%";
+  if (cIdx === 0 && cAnswers.length === 0 && !card.dataset.started){
+    card.innerHTML = '<h2>Patikrinimas</h2><p>5 klausimai, be užuominų – kaip egzamine. ' +
+      'Išlaikyta, jei teisingi bent <b>4 iš 5</b>. Atsakymus ir paaiškinimus pamatysi pabaigoje.</p>' +
+      '<button class="btn" onclick="document.getElementById(\'check-card\').dataset.started=1;renderCheck()">Pradėti</button>';
+    return;
+  }
+  if (cIdx >= CHECK.length){
+    document.getElementById("check-bar").style.width = "100%";
+    const score = CHECK.reduce((n,item,i) => n + (cAnswers[i] === item.answer ? 1 : 0), 0);
+    const passed = score >= 4;
+    state.check = {score:score, passed:passed}; save();
+    const weak = CHECK.filter((item,i) => cAnswers[i] !== item.answer);
+    let html = '<div class="center"><h2>Rezultatas</h2>' +
+      '<div class="result-score '+(passed?"pass":"fail")+'">'+score+'/5</div>' +
+      '<p>'+(passed ? '🎉 <b>Skyrius išlaikytas.</b> Rašybos pagrindus valdai.'
+                    : 'Dar neišlaikyta – reikia bent 4. Tai normalu: peržiūrėk klaidas žemiau, pakartok praktiką ir bandyk vėl.')+'</p></div>';
+    if (weak.length){
+      html += '<h3>Silpnos vietos – į jas atkreipk dėmesį</h3><ul class="weak">' +
+        weak.map(item => '<li><b>'+item.tag+'</b></li>').join("") + '</ul>';
+    }
+    html += '<h3>Klausimų apžvalga</h3>' + CHECK.map((item,i) => {
+      const ok = cAnswers[i] === item.answer;
+      return '<div class="feedback show '+(ok?"good":"bad")+'" style="margin-bottom:10px">' +
+        '<b>'+(ok?"✓":"✗")+' '+item.q+'</b><br>Tavo atsakymas: '+item.options[cAnswers[i]] +
+        (ok ? '' : '<br>Teisingas: <b>'+item.options[item.answer]+'</b>') +
+        stepsHtml(item.steps) + '</div>';
+    }).join("");
+    html += '<button class="btn secondary" onclick="delete document.getElementById(\'check-card\').dataset.started;startCheck()">Bandyt iš naujo</button>';
+    card.innerHTML = html;
+    return;
+  }
+  const item = CHECK[cIdx];
+  card.innerHTML =
+    '<div class="qhead"><span>Klausimas '+(cIdx+1)+' / '+CHECK.length+'</span>' +
+    '<span class="tag">'+item.tag+'</span></div>' +
+    '<p class="question">'+item.q+'</p><div class="options" id="c-options"></div>';
+  const optEl = document.getElementById("c-options");
+  item.options.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.textContent = opt;
+    b.onclick = () => { cAnswers[cIdx] = i; cIdx++; renderCheck(); };
+    optEl.appendChild(b);
+  });
+}
+
+/* ---------- Startas ---------- */
+renderStatus();
+renderGuided();
+renderPractice();
+renderCheck();
+</script>
+</body>
+</html>

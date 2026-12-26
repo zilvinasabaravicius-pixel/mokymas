@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skaičiai ir skaičiavimai · 8 klasė</title>
+<style>
+  :root{
+    --bg:#0e1220; --card:#171d31; --card2:#1e2742; --line:#2b3657;
+    --text:#eef1fa; --muted:#9aa6c7; --accent:#b8e62e; --accent2:#4cc9f0;
+    --bad:#ff6b6b; --good:#51d88a; --warn:#ffb84d; --radius:18px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  body{margin:0; background:radial-gradient(900px 500px at 85% -10%, #23305c 0%, var(--bg) 55%);
+       color:var(--text); font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+       font-size:17px; line-height:1.55}
+  .wrap{max-width:720px; margin:0 auto; padding:20px 16px 64px}
+  header .kicker{color:var(--accent); font-weight:700; letter-spacing:.14em; font-size:12px; text-transform:uppercase}
+  h1{font-size:34px; line-height:1.15; margin:6px 0 8px}
+  .sub{color:var(--muted); margin:0 0 18px}
+  .status{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px}
+  .chip{background:var(--card); border:1px solid var(--line); border-radius:999px;
+        padding:7px 13px; font-size:14px; color:var(--muted)}
+  .chip b{color:var(--text)}
+  .chip.done{border-color:var(--good); color:var(--good)}
+  .chip.done b{color:var(--good)}
+  nav{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:20px; position:sticky; top:10px; z-index:5}
+  nav button{background:var(--card); color:var(--muted); border:1px solid var(--line);
+             border-radius:14px; padding:12px 4px; font-size:14px; font-weight:700; cursor:pointer}
+  nav button.active{background:var(--accent); color:#141a05; border-color:var(--accent)}
+  section{display:none}
+  section.active{display:block; animation:fade .25s ease}
+  @keyframes fade{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+        padding:22px; margin-bottom:16px}
+  .card h2{margin:0 0 12px; font-size:22px}
+  .card h3{margin:20px 0 8px; font-size:18px; color:var(--accent2)}
+  .card p{margin:0 0 12px}
+  .muted{color:var(--muted)}
+  .formula{background:var(--card2); border:1px solid var(--line); border-radius:14px;
+           padding:16px; text-align:center; font-size:21px; font-weight:700; margin:14px 0;
+           font-variant-numeric:tabular-nums}
+  .steps{margin:12px 0; padding:0; list-style:none}
+  .steps li{background:var(--card2); border-left:4px solid var(--accent2); border-radius:10px;
+            padding:10px 14px; margin-bottom:8px; font-variant-numeric:tabular-nums}
+  .steps li .why{display:block; color:var(--muted); font-size:14px; margin-top:2px}
+  .steps li.final{border-left-color:var(--accent); font-weight:800; font-size:19px}
+  .alert{border:1px solid var(--warn); background:rgba(255,184,77,.08); border-radius:14px; padding:14px 16px; margin:14px 0}
+  .alert b{color:var(--warn)}
+  .rule{display:flex; gap:12px; margin-bottom:12px}
+  .rule .n{flex:0 0 30px; height:30px; border-radius:50%; background:var(--accent); color:#141a05;
+           font-weight:800; display:flex; align-items:center; justify-content:center; margin-top:2px}
+  .qhead{display:flex; justify-content:space-between; align-items:center; color:var(--muted);
+         font-size:14px; font-weight:700; margin-bottom:10px}
+  .tag{color:var(--accent2); text-transform:uppercase; letter-spacing:.08em; font-size:12px}
+  .question{font-size:21px; font-weight:700; margin:0 0 18px; font-variant-numeric:tabular-nums}
+  .options{display:grid; gap:10px}
+  .options button{background:var(--card2); color:var(--text); border:1.5px solid var(--line);
+                  border-radius:14px; padding:15px 16px; font-size:18px; font-weight:600;
+                  text-align:left; cursor:pointer; font-variant-numeric:tabular-nums}
+  .options button:active{transform:scale(.99)}
+  .options button.correct{border-color:var(--good); background:rgba(81,216,138,.13)}
+  .options button.wrong{border-color:var(--bad); background:rgba(255,107,107,.12); opacity:.75}
+  .options button:disabled{cursor:default}
+  .feedback{margin-top:16px; border-radius:14px; padding:14px 16px; display:none}
+  .feedback.show{display:block}
+  .feedback.good{background:rgba(81,216,138,.1); border:1px solid var(--good)}
+  .feedback.hint{background:rgba(255,184,77,.09); border:1px solid var(--warn)}
+  .feedback.bad{background:rgba(255,107,107,.09); border:1px solid var(--bad)}
+  .feedback .steps li{background:rgba(0,0,0,.18)}
+  .why-not{color:var(--muted); font-size:15px; margin-top:10px}
+  .btn{display:inline-block; background:var(--accent); color:#141a05; border:none; border-radius:14px;
+       padding:14px 22px; font-size:16px; font-weight:800; cursor:pointer; margin-top:16px}
+  .btn.secondary{background:transparent; color:var(--accent2); border:1.5px solid var(--accent2)}
+  .bar{height:8px; background:var(--card2); border-radius:99px; overflow:hidden; margin-bottom:18px}
+  .bar i{display:block; height:100%; background:var(--accent); border-radius:99px; transition:width .35s ease}
+  .result-score{font-size:52px; font-weight:900; text-align:center; margin:8px 0}
+  .result-score.pass{color:var(--good)} .result-score.fail{color:var(--warn)}
+  .center{text-align:center}
+  ul.weak{margin:8px 0; padding-left:20px}
+  .reset{background:none; border:none; color:var(--muted); text-decoration:underline; font-size:13px; cursor:pointer; padding:0}
+  footer{color:var(--muted); font-size:13px; text-align:center; margin-top:28px}
+  .back{display:inline-block; color:var(--accent2); text-decoration:none; font-weight:700;
+        font-size:15px; margin-bottom:14px; padding:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="index.html">← Pradžia</a>
+    <div class="kicker">Matematika · 8 klasė · Stojamasis į gimnaziją</div>
+    <h1>Skaičiai ir skaičiavimai</h1>
+    <p class="sub">Trupmenos, procentai, laipsniai, šaknys, dalumas ir neigiami skaičiai – pagal Vilniaus licėjaus stojamojo egzamino programą. Tikslas: ne atspėti atsakymą, o mokėti jį gauti žingsnis po žingsnio.</p>
+    <div class="status" id="status"></div>
+  </header>
+
+  <nav id="nav">
+    <button data-sec="teorija" class="active">1. Teorija</button>
+    <button data-sec="vedamas">2. Pavyzdys</button>
+    <button data-sec="praktika">3. Praktika</button>
+    <button data-sec="patikrinimas">4. Patikrinimas</button>
+  </nav>
+
+  <!-- ============ 1. TEORIJA ============ -->
+  <section id="teorija" class="active">
+    <div class="card">
+      <h2>Trupmenos ir procentai</h2>
+      <p>Trupmenas sudėti ar atimti galima tik tada, kai <b>vardikliai vienodi</b>.
+      Jei skirtingi – ieškome bendro vardiklio ir praplečiame trupmenas.</p>
+      <h3>Išspręstas pavyzdys</h3>
+      <div class="formula">2/3 + 1/4 = ?</div>
+      <ol class="steps">
+        <li>Bendras vardiklis: 12<span class="why">mažiausias skaičius, kuris dalijasi ir iš 3, ir iš 4</span></li>
+        <li>2/3 = 8/12, &nbsp; 1/4 = 3/12<span class="why">skaitiklį ir vardiklį dauginame iš to paties skaičiaus</span></li>
+        <li class="final">8/12 + 3/12 = 11/12</li>
+      </ol>
+      <div class="rule"><div class="n">1</div><div><b>Daugyba.</b> Skaitiklis iš skaitiklio, vardiklis iš vardiklio.
+        <span class="muted">2/3 · 3/5 = 6/15 = 2/5.</span></div></div>
+      <div class="rule"><div class="n">2</div><div><b>Dalyba.</b> Antroji trupmena apverčiama ir dauginama.
+        <span class="muted">2/3 : 4/9 = 2/3 · 9/4 = 18/12 = 1 1/2.</span></div></div>
+      <div class="rule"><div class="n">3</div><div><b>Procentai.</b> 1 % yra šimtoji dalis. „15 % nuo 240“ reiškia
+        0,15 · 240 = 36. Skaičiaus dalis trupmena skaičiuojama taip pat: 3/5 nuo 45 yra 45 : 5 · 3 = 27.</div></div>
+      <div class="alert"><b>⚠️ Procentiniai pokyčiai nesudedami.</b> Padidinus 25 % ir paskui sumažinus 20 %,
+        nebūtinai grįžtama atgal – antras procentas skaičiuojamas nuo <b>jau pasikeitusios</b> sumos.
+        Visada klausk: „procentai nuo ko?“</div>
+    </div>
+
+    <div class="card">
+      <h2>Laipsniai, šaknys, dalumas ir veiksmų tvarka</h2>
+      <div class="rule"><div class="n">1</div><div><b>Veiksmų tvarka:</b> skliaustai → laipsniai ir šaknys →
+        daugyba ir dalyba → sudėtis ir atimtis. Ne iš kairės į dešinę!</div></div>
+      <div class="rule"><div class="n">2</div><div><b>Laipsniai.</b> Dauginant to paties pagrindo laipsnius,
+        rodikliai sudedami: 2³ · 2² = 2⁵ = 32.</div></div>
+      <div class="rule"><div class="n">3</div><div><b>Šaknis</b> yra atvirkštinis veiksmas kėlimui kvadratu:
+        √49 = 7, nes 7² = 49. Dažniausi: √25 = 5, √81 = 9, √100 = 10, √144 = 12.</div></div>
+      <div class="rule"><div class="n">4</div><div><b>Dalumas:</b> iš 2 – lyginiai; iš 5 – baigiasi 0 arba 5;
+        iš 3 – skaitmenų suma dalijasi iš 3; iš 9 – skaitmenų suma dalijasi iš 9;
+        iš 4 – paskutiniai du skaitmenys sudaro skaičių, kuris dalijasi iš 4.</div></div>
+      <div class="rule"><div class="n">5</div><div><b>Neigiami skaičiai.</b> Atimti neigiamą – tas pats kaip pridėti:
+        −7 − (−12) = −7 + 12 = 5.</div></div>
+      <div class="alert"><b>⚠️ Skliaustai keičia ženklą:</b> (−3)² = 9, bet −3² = −9 –
+        antru atveju kvadratu keliamas tik 3, o minusas lieka.</div>
+      <h3>Išspręstas pavyzdys</h3>
+      <div class="formula">10 − 2 · (−3)² = ?</div>
+      <ol class="steps">
+        <li>(−3)² = 9<span class="why">pirma laipsnis – ir minusas keliamas kvadratu, nes yra skliaustuose</span></li>
+        <li>2 · 9 = 18<span class="why">tada daugyba</span></li>
+        <li class="final">10 − 18 = −8<span class="why">pabaigoje atimtis</span></li>
+      </ol>
+      <button class="btn" onclick="go('vedamas')">Supratau – einam prie pavyzdžio →</button>
+    </div>
+  </section>
+
+  <!-- ============ 2. VEDAMAS PAVYZDYS ============ -->
+  <section id="vedamas">
+    <div class="card">
+      <h2>Vedamas pavyzdys</h2>
+      <p class="muted">Išspręsk pats: kiekviename žingsnyje pasirink, ką daryti toliau. Suklydus – nieko baisaus, bandyk dar kartą.</p>
+      <div class="formula" id="guided-eq">60 € sumažinama 25 %, tada nauja kaina padidinama 20 %</div>
+      <ol class="steps" id="guided-done"></ol>
+      <p class="question" id="guided-q"></p>
+      <div class="options" id="guided-options"></div>
+      <div class="feedback" id="guided-feedback"></div>
+      <div id="guided-end"></div>
+    </div>
+  </section>
+
+  <!-- ============ 3. PRAKTIKA ============ -->
+  <section id="praktika">
+    <div class="bar"><i id="practice-bar" style="width:0%"></i></div>
+    <div class="card" id="practice-card"></div>
+  </section>
+
+  <!-- ============ 4. PATIKRINIMAS ============ -->
+  <section id="patikrinimas">
+    <div class="bar"><i id="check-bar" style="width:0%"></i></div>
+    <div class="card" id="check-card"></div>
+  </section>
+
+  <footer>
+    Pažanga saugoma šiame įrenginyje. <button class="reset" onclick="resetAll()">Ištrinti pažangą</button>
+  </footer>
+</div>
+
+<script>
+"use strict";
+/* ---------- Duomenys (visi atsakymai patikrinti skaičiuojant) ---------- */
+const PRACTICE = [
+ {
+  "tag": "Trupmenos · sudėtis",
+  "q": "3/4 + 5/6 = ?",
+  "options": [
+   "8/10",
+   "1 7/12",
+   "8/12",
+   "1 8/12"
+  ],
+  "answer": 1,
+  "hint": "Bendras vardiklis yra 12. Praplėsk abi trupmenas: 3/4 = 9/12, 5/6 = 10/12.",
+  "steps": [
+   "3/4 = 9/12, 5/6 = 10/12",
+   "9/12 + 10/12 = 19/12",
+   "19/12 = 1 7/12"
+  ],
+  "why": "8/10 gaunama sudėjus skaitiklius ir vardiklius atskirai – taip daryti negalima. 8/12 – paėmus bendrą vardiklį, bet nepraplėtus skaitiklių."
+ },
+ {
+  "tag": "Trupmenos · dalyba",
+  "q": "2/3 : 4/9 = ?",
+  "options": [
+   "2/3",
+   "1 1/2",
+   "1 1/3",
+   "8/27"
+  ],
+  "answer": 1,
+  "hint": "Dalinant antroji trupmena apverčiama: 2/3 · 9/4.",
+  "steps": [
+   "2/3 : 4/9 = 2/3 · 9/4",
+   "= 18/12",
+   "= 1 1/2"
+  ],
+  "why": "8/27 gaunama tiesiog padauginus trupmenas neapvertus antrosios. 2/3 – apvertus pirmąją, o ne antrąją."
+ },
+ {
+  "tag": "Procentai",
+  "q": "Kiek yra 15 % nuo 240?",
+  "options": [
+   "48",
+   "225",
+   "15",
+   "36"
+  ],
+  "answer": 3,
+  "hint": "15 % = 0,15. Padaugink 240 · 0,15 arba rask 10 % (24) ir 5 % (12).",
+  "steps": [
+   "10 % nuo 240 = 24",
+   "5 % nuo 240 = 12",
+   "24 + 12 = 36"
+  ],
+  "why": "48 – tai 20 % nuo 240. 225 gaunama atėmus 15 iš 240, bet 15 % nėra 15 vienetų."
+ },
+ {
+  "tag": "Procentinis pokytis",
+  "q": "Kaina padidėjo nuo 80 € iki 100 €. Kiek procentų ji padidėjo?",
+  "options": [
+   "125 %",
+   "20 %",
+   "25 %",
+   "80 %"
+  ],
+  "answer": 2,
+  "hint": "Padidėjimas yra 20 €, bet procentai skaičiuojami nuo pradinės kainos – 80 €.",
+  "steps": [
+   "Padidėjimas: 100 − 80 = 20 €",
+   "20 : 80 = 0,25",
+   "0,25 = 25 %"
+  ],
+  "why": "20 % gaunama padidėjimą (20 €) palaikius procentais. 125 % – tai nauja kaina, palyginta su senąja, o ne padidėjimas."
+ },
+ {
+  "tag": "Laipsniai",
+  "q": "2³ · 2² = ?",
+  "options": [
+   "32",
+   "64",
+   "1024",
+   "16"
+  ],
+  "answer": 0,
+  "hint": "Dauginant to paties pagrindo laipsnius, rodikliai sudedami: 2³⁺².",
+  "steps": [
+   "2³ · 2² = 2⁵",
+   "2⁵ = 32"
+  ],
+  "why": "64 = 2⁶ gaunama rodiklius padauginus (3 · 2) vietoj sudėjus. 1024 = 4⁵ – klaidingai padauginus ir pagrindus."
+ },
+ {
+  "tag": "Kvadratinės šaknys",
+  "q": "√144 − √25 = ?",
+  "options": [
+   "17",
+   "√119",
+   "119",
+   "7"
+  ],
+  "answer": 3,
+  "hint": "Pirma ištrauk kiekvieną šaknį atskirai: √144 = 12, √25 = 5.",
+  "steps": [
+   "√144 = 12 (nes 12² = 144)",
+   "√25 = 5 (nes 5² = 25)",
+   "12 − 5 = 7"
+  ],
+  "why": "119 gaunama atėmus skaičius po šaknimi (144 − 25) – taip daryti negalima. 17 – sudėjus šaknis vietoj atėmus."
+ },
+ {
+  "tag": "Dalumas",
+  "q": "Kuris skaičius dalijasi ir iš 3, ir iš 5?",
+  "options": [
+   "123",
+   "135",
+   "155",
+   "124"
+  ],
+  "answer": 1,
+  "hint": "Iš 5 dalijasi skaičiai, kurie baigiasi 0 arba 5. Iš 3 – kurių skaitmenų suma dalijasi iš 3.",
+  "steps": [
+   "135 baigiasi 5 – dalijasi iš 5",
+   "1 + 3 + 5 = 9 – dalijasi iš 3",
+   "135 dalijasi ir iš 3, ir iš 5"
+  ],
+  "why": "123 dalijasi tik iš 3, 155 – tik iš 5, o 124 – nė iš vieno. Reikia abiejų požymių iš karto."
+ },
+ {
+  "tag": "Veiksmų tvarka",
+  "q": "4 + 2 · (9 − 6)² = ?",
+  "options": [
+   "100",
+   "16",
+   "22",
+   "54"
+  ],
+  "answer": 2,
+  "hint": "Tvarka: skliaustai, tada laipsnis, tada daugyba, pabaigoje sudėtis.",
+  "steps": [
+   "9 − 6 = 3",
+   "3² = 9",
+   "2 · 9 = 18",
+   "4 + 18 = 22"
+  ],
+  "why": "54 gaunama skaičiuojant iš eilės iš kairės: (4 + 2) · 9. 16 – laipsnį palaikius daugyba (3 · 2). 100 – kvadratu pakėlus visą reiškinį."
+ },
+ {
+  "tag": "Neigiami skaičiai",
+  "q": "−7 − (−12) + (−3) = ?",
+  "options": [
+   "2",
+   "5",
+   "−22",
+   "−16"
+  ],
+  "answer": 0,
+  "hint": "Atimti neigiamą skaičių – tas pats kaip pridėti teigiamą: − (−12) = +12.",
+  "steps": [
+   "−7 − (−12) + (−3) = −7 + 12 − 3",
+   "−7 + 12 = 5",
+   "5 − 3 = 2"
+  ],
+  "why": "−22 gaunama visus minusus sudėjus kaip skolas. 5 – sustojus po antro veiksmo ir pamiršus −3."
+ },
+ {
+  "tag": "Mišrus uždavinys",
+  "q": "Kiek yra 3/5 nuo 45 plius 20 % nuo 50?",
+  "options": [
+   "37",
+   "17",
+   "95",
+   "27"
+  ],
+  "answer": 0,
+  "hint": "Skaičiuok dvi dalis atskirai, tada sudėk.",
+  "steps": [
+   "3/5 nuo 45: 45 : 5 · 3 = 27",
+   "20 % nuo 50 = 10",
+   "27 + 10 = 37"
+  ],
+  "why": "27 – tik pirmoji dalis, pamiršta pridėti antrąją. 95 gaunama tiesiog sudėjus 45 + 50, neskaičiuojant dalių."
+ }
+];
+
+const CHECK = [
+ {
+  "tag": "Trupmenos · atimtis",
+  "q": "5/6 − 1/3 = ?",
+  "options": [
+   "1/2",
+   "2/3",
+   "1/3",
+   "4/3"
+  ],
+  "answer": 0,
+  "steps": [
+   "1/3 = 2/6",
+   "5/6 − 2/6 = 3/6",
+   "3/6 = 1/2"
+  ]
+ },
+ {
+  "tag": "Procentinis pokytis",
+  "q": "120 € sumažinama 30 %. Kokia nauja kaina?",
+  "options": [
+   "156 €",
+   "90 €",
+   "84 €",
+   "36 €"
+  ],
+  "answer": 2,
+  "steps": [
+   "30 % nuo 120 = 36 €",
+   "120 − 36 = 84 €"
+  ]
+ },
+ {
+  "tag": "Laipsniai ir šaknys",
+  "q": "(−2)³ + √81 = ?",
+  "options": [
+   "−17",
+   "1",
+   "17",
+   "73"
+  ],
+  "answer": 1,
+  "steps": [
+   "(−2)³ = −8",
+   "√81 = 9",
+   "−8 + 9 = 1"
+  ]
+ },
+ {
+  "tag": "Dalumas",
+  "q": "Kuris skaičius dalijasi ir iš 4, ir iš 9?",
+  "options": [
+   "126",
+   "132",
+   "108",
+   "116"
+  ],
+  "answer": 2,
+  "steps": [
+   "108: skaitmenų suma 1 + 0 + 8 = 9 – dalijasi iš 9",
+   "Paskutiniai du skaitmenys 08 dalijasi iš 4",
+   "108 dalijasi ir iš 4, ir iš 9"
+  ]
+ },
+ {
+  "tag": "Veiksmų tvarka · neigiami",
+  "q": "18 − 3 · 2² + (−5) = ?",
+  "options": [
+   "1",
+   "7",
+   "55",
+   "11"
+  ],
+  "answer": 0,
+  "steps": [
+   "2² = 4",
+   "3 · 4 = 12",
+   "18 − 12 − 5 = 1"
+  ]
+ }
+];
+
+const GUIDED = [
+ {
+  "q": "1 žingsnis. Kiek yra 25 % nuo 60 €?",
+  "options": [
+   "15 €",
+   "25 €",
+   "40 €"
+  ],
+  "answer": 0,
+  "line": "25 % nuo 60 = 0,25 · 60 = 15 €",
+  "ok": "Taip – 25 % yra ketvirtadalis, 60 : 4 = 15.",
+  "no": "25 % nėra 25 € – tai ketvirtadalis sumos. 60 : 4 = 15."
+ },
+ {
+  "q": "2 žingsnis. Kokia kaina po sumažinimo 25 %?",
+  "options": [
+   "35 €",
+   "45 €",
+   "85 €"
+  ],
+  "answer": 1,
+  "line": "60 − 15 = 45 €",
+  "ok": "Taip – sumažinimas atimamas iš pradinės kainos.",
+  "no": "Iš 60 € atimame sumažinimą – 15 €. Gauname 45 €."
+ },
+ {
+  "q": "3 žingsnis. Dabar 45 € padidinama 20 %. Kokia galutinė kaina?",
+  "options": [
+   "60 €",
+   "54 €",
+   "65 €"
+  ],
+  "answer": 1,
+  "line": "20 % nuo 45 = 9 €, todėl 45 + 9 = 54 €",
+  "ok": "Taip – ir pastebėk: į 60 € negrįžome.",
+  "no": "20 % skaičiuojama nuo 45 €, o ne nuo 60 €: 0,2 · 45 = 9 €. Pridėk prie 45 €."
+ }
+];
+
+/* ---------- Būsena / localStorage ---------- */
+const KEY = "korepetitorius-skaiciai-v1";
+let state = {guidedDone:false, practice:null, check:null};
+try { const s = localStorage.getItem(KEY); if (s) state = Object.assign(state, JSON.parse(s)); } catch(e){}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} renderStatus(); }
+function resetAll(){ state = {guidedDone:false, practice:null, check:null}; save(); location.reload(); }
+
+function renderStatus(){
+  const el = document.getElementById("status");
+  const g = state.guidedDone ? '<span class="chip done">Pavyzdys <b>✓ įveiktas</b></span>'
+                             : '<span class="chip">Pavyzdys <b>dar neįveiktas</b></span>';
+  const p = state.practice ? '<span class="chip '+(state.practice.done?"done":"")+'">Praktika <b>'+
+              state.practice.firstTry+'/'+PRACTICE.length+' iš pirmo karto</b></span>'
+                           : '<span class="chip">Praktika <b>nepradėta</b></span>';
+  const c = state.check ? '<span class="chip '+(state.check.passed?"done":"")+'">Patikrinimas <b>'+
+              state.check.score+'/5 '+(state.check.passed?"✓ išlaikyta":"– dar neišlaikyta")+'</b></span>'
+                        : '<span class="chip">Patikrinimas <b>nepradėtas</b></span>';
+  el.innerHTML = g + p + c;
+}
+
+/* ---------- Navigacija ---------- */
+function go(id){
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("active", s.id === id));
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("active", b.dataset.sec === id));
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+document.querySelectorAll("#nav button").forEach(b => b.addEventListener("click", () => go(b.dataset.sec)));
+
+/* ---------- Vedamas pavyzdys ---------- */
+let gStep = 0;
+function renderGuided(){
+  const doneEl = document.getElementById("guided-done");
+  const qEl = document.getElementById("guided-q");
+  const optEl = document.getElementById("guided-options");
+  const fb = document.getElementById("guided-feedback");
+  const end = document.getElementById("guided-end");
+  fb.className = "feedback"; fb.innerHTML = "";
+  doneEl.innerHTML = GUIDED.slice(0, gStep).map((s,i) =>
+    '<li class="'+(i===GUIDED.length-1?"final":"")+'">'+s.line+'</li>').join("");
+  if (gStep >= GUIDED.length){
+    qEl.textContent = "";
+    optEl.innerHTML = "";
+    end.innerHTML = '<div class="feedback show good"><b>🎉 Išsprendei pats.</b> ' +
+      'Kaina negrįžo į 60 €, nes antras procentas skaičiuotas nuo mažesnės sumos. Tai svarbiausia procentų pamoka.</div>' +
+      '<button class="btn" onclick="go(\'praktika\')">Dabar praktika: 10 uždavinių →</button>';
+    if (!state.guidedDone){ state.guidedDone = true; save(); }
+    return;
+  }
+  end.innerHTML = "";
+  const s = GUIDED[gStep];
+  qEl.textContent = s.q;
+  optEl.innerHTML = "";
+  s.options.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.textContent = opt;
+    b.onclick = () => {
+      if (i === s.answer){
+        b.classList.add("correct");
+        optEl.querySelectorAll("button").forEach(x => x.disabled = true);
+        fb.className = "feedback show good";
+        fb.innerHTML = "<b>" + s.ok + "</b><br><button class='btn' onclick='gStep++;renderGuided()'>Kitas žingsnis →</button>";
+      } else {
+        b.classList.add("wrong"); b.disabled = true;
+        fb.className = "feedback show hint";
+        fb.innerHTML = "<b>Ne visai.</b> " + s.no + " Bandyk dar kartą.";
+      }
+    };
+    optEl.appendChild(b);
+  });
+}
+
+/* ---------- Praktika ---------- */
+let pIdx = 0, pFirstTry = 0, pAttempts = 0;
+function startPractice(){ pIdx = 0; pFirstTry = 0; renderPractice(); }
+function renderPractice(){
+  const card = document.getElementById("practice-card");
+  document.getElementById("practice-bar").style.width = (pIdx / PRACTICE.length * 100) + "%";
+  if (pIdx >= PRACTICE.length){
+    document.getElementById("practice-bar").style.width = "100%";
+    state.practice = {done:true, firstTry:pFirstTry}; save();
+    card.innerHTML = '<div class="center"><h2>Praktika baigta</h2>' +
+      '<div class="result-score '+(pFirstTry>=7?"pass":"fail")+'">'+pFirstTry+'/'+PRACTICE.length+'</div>' +
+      '<p class="muted">tiek uždavinių išsprendei iš pirmo bandymo.</p>' +
+      (pFirstTry>=7 ? '<p>Stipru. Eik į patikrinimą – ten be užuominų, kaip egzamine.</p>'
+                    : '<p>Peržiūrėk teoriją ir pabandyk praktiką dar kartą – klaidos čia yra mokymosi dalis.</p>') +
+      '<button class="btn" onclick="go(\'patikrinimas\')">Patikrinimas →</button> ' +
+      '<button class="btn secondary" onclick="startPractice()">Kartoti praktiką</button></div>';
+    return;
+  }
+  pAttempts = 0;
+  const item = PRACTICE[pIdx];
+  card.innerHTML =
+    '<div class="qhead"><span>Uždavinys '+(pIdx+1)+' / '+PRACTICE.length+'</span>' +
+    '<span class="tag">'+item.tag+'</span></div>' +
+    '<p class="question">'+item.q+'</p><div class="options" id="p-options"></div>' +
+    '<div class="feedback" id="p-feedback"></div>';
+  const optEl = document.getElementById("p-options");
+  const fb = document.getElementById("p-feedback");
+  item.options.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.textContent = opt;
+    b.onclick = () => {
+      if (i === item.answer){
+        if (pAttempts === 0) pFirstTry++;
+        b.classList.add("correct");
+        optEl.querySelectorAll("button").forEach(x => x.disabled = true);
+        fb.className = "feedback show good";
+        fb.innerHTML = "<b>✓ Teisingai"+(pAttempts?" – iš antro bandymo":"")+".</b>" +
+          stepsHtml(item.steps) + '<div class="why-not">'+item.why+'</div>' +
+          '<button class="btn" onclick="pIdx++;renderPractice()">Kitas uždavinys →</button>';
+      } else {
+        pAttempts++;
+        b.classList.add("wrong"); b.disabled = true;
+        if (pAttempts === 1){
+          fb.className = "feedback show hint";
+          fb.innerHTML = "<b>💡 Užuomina:</b> " + item.hint + "<br>Bandyk dar kartą.";
+        } else {
+          optEl.querySelectorAll("button").forEach(x => x.disabled = true);
+          optEl.children[item.answer].classList.add("correct");
+          fb.className = "feedback show bad";
+          fb.innerHTML = "<b>Teisingas atsakymas: " + item.options[item.answer] + ".</b> Štai sprendimas:" +
+            stepsHtml(item.steps) + '<div class="why-not">'+item.why+'</div>' +
+            '<button class="btn" onclick="pIdx++;renderPractice()">Supratau, toliau →</button>';
+        }
+      }
+    };
+    optEl.appendChild(b);
+  });
+}
+function stepsHtml(steps){
+  return '<ol class="steps">' + steps.map((s,i) =>
+    '<li class="'+(i===steps.length-1?"final":"")+'">'+s+'</li>').join("") + '</ol>';
+}
+
+/* ---------- Patikrinimas ---------- */
+let cIdx = 0, cAnswers = [];
+function startCheck(){ cIdx = 0; cAnswers = []; renderCheck(); }
+function renderCheck(){
+  const card = document.getElementById("check-card");
+  document.getElementById("check-bar").style.width = (cIdx / CHECK.length * 100) + "%";
+  if (cIdx === 0 && cAnswers.length === 0 && !card.dataset.started){
+    card.innerHTML = '<h2>Patikrinimas</h2><p>5 klausimai, be užuominų – kaip egzamine. ' +
+      'Išlaikyta, jei teisingi bent <b>4 iš 5</b>. Atsakymus ir sprendimus pamatysi pabaigoje.</p>' +
+      '<button class="btn" onclick="document.getElementById(\'check-card\').dataset.started=1;renderCheck()">Pradėti</button>';
+    return;
+  }
+  if (cIdx >= CHECK.length){
+    document.getElementById("check-bar").style.width = "100%";
+    const score = CHECK.reduce((n,item,i) => n + (cAnswers[i] === item.answer ? 1 : 0), 0);
+    const passed = score >= 4;
+    state.check = {score:score, passed:passed}; save();
+    const weak = CHECK.filter((item,i) => cAnswers[i] !== item.answer);
+    let html = '<div class="center"><h2>Rezultatas</h2>' +
+      '<div class="result-score '+(passed?"pass":"fail")+'">'+score+'/5</div>' +
+      '<p>'+(passed ? '🎉 <b>Skyrius išlaikytas.</b> Skaičius ir skaičiavimus valdai.'
+                    : 'Dar neišlaikyta – reikia bent 4. Tai normalu: peržiūrėk klaidas žemiau, pakartok praktiką ir bandyk vėl.')+'</p></div>';
+    if (weak.length){
+      html += '<h3>Silpnos vietos – į jas atkreipk dėmesį</h3><ul class="weak">' +
+        weak.map(item => '<li><b>'+item.tag+'</b></li>').join("") + '</ul>';
+    }
+    html += '<h3>Klausimų apžvalga</h3>' + CHECK.map((item,i) => {
+      const ok = cAnswers[i] === item.answer;
+      return '<div class="feedback show '+(ok?"good":"bad")+'" style="margin-bottom:10px">' +
+        '<b>'+(ok?"✓":"✗")+' '+item.q+'</b><br>Tavo atsakymas: '+item.options[cAnswers[i]] +
+        (ok ? '' : '<br>Teisingas: <b>'+item.options[item.answer]+'</b>') +
+        stepsHtml(item.steps) + '</div>';
+    }).join("");
+    html += '<button class="btn secondary" onclick="delete document.getElementById(\'check-card\').dataset.started;startCheck()">Bandyt iš naujo</button>';
+    card.innerHTML = html;
+    return;
+  }
+  const item = CHECK[cIdx];
+  card.innerHTML =
+    '<div class="qhead"><span>Klausimas '+(cIdx+1)+' / '+CHECK.length+'</span>' +
+    '<span class="tag">'+item.tag+'</span></div>' +
+    '<p class="question">'+item.q+'</p><div class="options" id="c-options"></div>';
+  const optEl = document.getElementById("c-options");
+  item.options.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.textContent = opt;
+    b.onclick = () => { cAnswers[cIdx] = i; cIdx++; renderCheck(); };
+    optEl.appendChild(b);
+  });
+}
+
+/* ---------- Startas ---------- */
+renderStatus();
+renderGuided();
+renderPractice();
+renderCheck();
+</script>
+</body>
+</html>

@@ -83,9 +83,30 @@
       <div class="arrow">›</div>
     </a>
 
-    <div class="soon"><div class="name">Skaičiai ir skaičiavimai</div><div class="tag">Netrukus</div></div>
-    <div class="soon"><div class="name">Geometrija</div><div class="tag">Netrukus</div></div>
-    <div class="soon"><div class="name">Kombinatorika</div><div class="tag">Netrukus</div></div>
+    <a class="chapter" href="skyrius-skaiciai.html">
+      <div class="info">
+        <div class="name">Skaičiai ir skaičiavimai</div>
+        <div class="desc">Trupmenos, procentai, laipsniai, šaknys, dalumas</div>
+      </div>
+      <div class="state" id="state-skaiciai">Nepradėta</div>
+      <div class="arrow">›</div>
+    </a>
+    <a class="chapter" href="skyrius-geometrija.html">
+      <div class="info">
+        <div class="name">Geometrija</div>
+        <div class="desc">Kampai, trikampiai, Pitagoro teorema, plotai</div>
+      </div>
+      <div class="state" id="state-geometrija">Nepradėta</div>
+      <div class="arrow">›</div>
+    </a>
+    <a class="chapter" href="skyrius-kombinatorika.html">
+      <div class="info">
+        <div class="name">Kombinatorika ir tikimybės</div>
+        <div class="desc">Būdų skaičiavimas, deriniai, tikimybė</div>
+      </div>
+      <div class="state" id="state-kombinatorika">Nepradėta</div>
+      <div class="arrow">›</div>
+    </a>
   </div>
 
   <!-- ============ LIETUVIŲ KALBA ============ -->
@@ -102,10 +123,38 @@
       <div class="arrow">›</div>
     </a>
 
-    <div class="soon"><div class="name">Rašyba</div><div class="tag">Netrukus</div></div>
-    <div class="soon"><div class="name">Kirčiavimas</div><div class="tag">Netrukus</div></div>
-    <div class="soon"><div class="name">Kalbos dalys</div><div class="tag">Netrukus</div></div>
-    <div class="soon"><div class="name">Teksto suvokimas</div><div class="tag">Netrukus</div></div>
+    <a class="chapter" href="skyrius-rasyba.html">
+      <div class="info">
+        <div class="name">Rašyba</div>
+        <div class="desc">Nosinės, dvigarsiai, priebalsiai, didžiosios raidės</div>
+      </div>
+      <div class="state" id="state-rasyba">Nepradėta</div>
+      <div class="arrow">›</div>
+    </a>
+    <a class="chapter" href="skyrius-kirciavimas.html">
+      <div class="info">
+        <div class="name">Kirčiavimas</div>
+        <div class="desc">Kirčio vieta, priegaidė, dažnos klaidos</div>
+      </div>
+      <div class="state" id="state-kirciavimas">Nepradėta</div>
+      <div class="arrow">›</div>
+    </a>
+    <a class="chapter" href="skyrius-kalbos-dalys.html">
+      <div class="info">
+        <div class="name">Kalbos dalys</div>
+        <div class="desc">Dalyvis, pusdalyvis, padalyvis, linksniai, laikai</div>
+      </div>
+      <div class="state" id="state-kalbos-dalys">Nepradėta</div>
+      <div class="arrow">›</div>
+    </a>
+    <a class="chapter" href="skyrius-tekstas.html">
+      <div class="info">
+        <div class="name">Teksto suvokimas ir literatūra</div>
+        <div class="desc">Tema, pasakotojas, meninės priemonės, žanrai</div>
+      </div>
+      <div class="state" id="state-tekstas">Nepradėta</div>
+      <div class="arrow">›</div>
+    </a>
   </div>
 
   <!-- ============ KAIP MOKYTIS ============ -->
@@ -123,8 +172,15 @@
 /* Skyrių būsena iš localStorage – tie patys raktai ir struktūra kaip skyrių failuose:
    {guidedDone:bool, practice:{firstTry,done}|null, check:{score,passed}|null} */
 var CHAPTERS = [
-  {key:"korepetitorius-lygtys-v1",  el:"state-lygtys",  practiceTotal:10},
-  {key:"korepetitorius-skyryba-v1", el:"state-skyryba", practiceTotal:10}
+  {key:"korepetitorius-lygtys-v1", el:"state-lygtys", practiceTotal:10},
+  {key:"korepetitorius-skaiciai-v1", el:"state-skaiciai", practiceTotal:10},
+  {key:"korepetitorius-geometrija-v1", el:"state-geometrija", practiceTotal:10},
+  {key:"korepetitorius-kombinatorika-v1", el:"state-kombinatorika", practiceTotal:10},
+  {key:"korepetitorius-skyryba-v1", el:"state-skyryba", practiceTotal:10},
+  {key:"korepetitorius-rasyba-v1", el:"state-rasyba", practiceTotal:10},
+  {key:"korepetitorius-kirciavimas-v1", el:"state-kirciavimas", practiceTotal:10},
+  {key:"korepetitorius-kalbos-dalys-v1", el:"state-kalbos-dalys", practiceTotal:10},
+  {key:"korepetitorius-tekstas-v1", el:"state-tekstas", practiceTotal:10}
 ];
 
 function loadState(key){

@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalbos dalys · Lietuvių kalba · 8 klasė</title>
+<style>
+  :root{
+    --bg:#0e1220; --card:#171d31; --card2:#1e2742; --line:#2b3657;
+    --text:#eef1fa; --muted:#9aa6c7; --accent:#b8e62e; --accent2:#4cc9f0;
+    --bad:#ff6b6b; --good:#51d88a; --warn:#ffb84d; --radius:18px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  body{margin:0; background:radial-gradient(900px 500px at 85% -10%, #23305c 0%, var(--bg) 55%);
+       color:var(--text); font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+       font-size:17px; line-height:1.55}
+  .wrap{max-width:720px; margin:0 auto; padding:20px 16px 64px}
+  header .kicker{color:var(--accent); font-weight:700; letter-spacing:.14em; font-size:12px; text-transform:uppercase}
+  h1{font-size:34px; line-height:1.15; margin:6px 0 8px}
+  .sub{color:var(--muted); margin:0 0 18px}
+  .status{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px}
+  .chip{background:var(--card); border:1px solid var(--line); border-radius:999px;
+        padding:7px 13px; font-size:14px; color:var(--muted)}
+  .chip b{color:var(--text)}
+  .chip.done{border-color:var(--good); color:var(--good)}
+  .chip.done b{color:var(--good)}
+  nav{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:20px; position:sticky; top:10px; z-index:5}
+  nav button{background:var(--card); color:var(--muted); border:1px solid var(--line);
+             border-radius:14px; padding:12px 4px; font-size:14px; font-weight:700; cursor:pointer}
+  nav button.active{background:var(--accent); color:#141a05; border-color:var(--accent)}
+  section{display:none}
+  section.active{display:block; animation:fade .25s ease}
+  @keyframes fade{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+        padding:22px; margin-bottom:16px}
+  .card h2{margin:0 0 12px; font-size:22px}
+  .card h3{margin:20px 0 8px; font-size:18px; color:var(--accent2)}
+  .card p{margin:0 0 12px}
+  .muted{color:var(--muted)}
+  .formula{background:var(--card2); border:1px solid var(--line); border-radius:14px;
+           padding:16px; text-align:center; font-size:20px; font-weight:700; margin:14px 0}
+  .hl{color:var(--accent); font-weight:900}
+  .steps{margin:12px 0; padding:0; list-style:none}
+  .steps li{background:var(--card2); border-left:4px solid var(--accent2); border-radius:10px;
+            padding:10px 14px; margin-bottom:8px}
+  .steps li .why{display:block; color:var(--muted); font-size:14px; margin-top:2px}
+  .steps li.final{border-left-color:var(--accent); font-weight:800; font-size:18px}
+  .alert{border:1px solid var(--warn); background:rgba(255,184,77,.08); border-radius:14px; padding:14px 16px; margin:14px 0}
+  .alert b{color:var(--warn)}
+  .rule{display:flex; gap:12px; margin-bottom:14px}
+  .rule .n{flex:0 0 30px; height:30px; border-radius:50%; background:var(--accent); color:#141a05;
+           font-weight:800; display:flex; align-items:center; justify-content:center; margin-top:2px}
+  .tbl{width:100%; border-collapse:collapse; margin:14px 0; font-size:15px}
+  .tbl th,.tbl td{border:1px solid var(--line); padding:9px 11px; text-align:left; vertical-align:top}
+  .tbl th{background:var(--card2); color:var(--accent2)}
+  .qhead{display:flex; justify-content:space-between; align-items:center; color:var(--muted);
+         font-size:14px; font-weight:700; margin-bottom:10px}
+  .tag{color:var(--accent2); text-transform:uppercase; letter-spacing:.08em; font-size:12px}
+  .question{font-size:20px; font-weight:700; margin:0 0 18px}
+  .options{display:grid; gap:10px}
+  .options button{background:var(--card2); color:var(--text); border:1.5px solid var(--line);
+                  border-radius:14px; padding:15px 16px; font-size:17px; font-weight:600;
+                  text-align:left; cursor:pointer}
+  .options button:active{transform:scale(.99)}
+  .options button.correct{border-color:var(--good); background:rgba(81,216,138,.13)}
+  .options button.wrong{border-color:var(--bad); background:rgba(255,107,107,.12); opacity:.75}
+  .options button:disabled{cursor:default}
+  .feedback{margin-top:16px; border-radius:14px; padding:14px 16px; display:none}
+  .feedback.show{display:block}
+  .feedback.good{background:rgba(81,216,138,.1); border:1px solid var(--good)}
+  .feedback.hint{background:rgba(255,184,77,.09); border:1px solid var(--warn)}
+  .feedback.bad{background:rgba(255,107,107,.09); border:1px solid var(--bad)}
+  .feedback .steps li{background:rgba(0,0,0,.18)}
+  .why-not{color:var(--muted); font-size:15px; margin-top:10px}
+  .btn{display:inline-block; background:var(--accent); color:#141a05; border:none; border-radius:14px;
+       padding:14px 22px; font-size:16px; font-weight:800; cursor:pointer; margin-top:16px}
+  .btn.secondary{background:transparent; color:var(--accent2); border:1.5px solid var(--accent2)}
+  .bar{height:8px; background:var(--card2); border-radius:99px; overflow:hidden; margin-bottom:18px}
+  .bar i{display:block; height:100%; background:var(--accent); border-radius:99px; transition:width .35s ease}
+  .result-score{font-size:52px; font-weight:900; text-align:center; margin:8px 0}
+  .result-score.pass{color:var(--good)} .result-score.fail{color:var(--warn)}
+  .center{text-align:center}
+  ul.weak{margin:8px 0; padding-left:20px}
+  .reset{background:none; border:none; color:var(--muted); text-decoration:underline; font-size:13px; cursor:pointer; padding:0}
+  footer{color:var(--muted); font-size:13px; text-align:center; margin-top:28px}
+  .back{display:inline-block; color:var(--accent2); text-decoration:none; font-weight:700;
+        font-size:15px; margin-bottom:14px; padding:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="index.html">← Pradžia</a>
+    <div class="kicker">Lietuvių kalba · 8 klasė · Stojamasis į gimnaziją</div>
+    <h1>Kalbos dalys</h1>
+    <p class="sub">Daiktavardis, veiksmažodis, dalyvis ir kitos kalbos dalys bei linksniai – pagal Vilniaus licėjaus
+    stojamojo egzamino lietuvių kalbos programą. Tikslas: ne spėlioti, o užduoti žodžiui tinkamą klausimą.</p>
+    <div class="status" id="status"></div>
+  </header>
+
+  <nav id="nav">
+    <button data-sec="teorija" class="active">1. Teorija</button>
+    <button data-sec="vedamas">2. Pavyzdys</button>
+    <button data-sec="praktika">3. Praktika</button>
+    <button data-sec="patikrinimas">4. Patikrinimas</button>
+  </nav>
+
+  <!-- ============ 1. TEORIJA ============ -->
+  <section id="teorija" class="active">
+    <div class="card">
+      <h2>Kaip atpažinti kalbos dalį</h2>
+      <p>Kalbos dalis nustatoma ne pagal tai, kaip žodis „atrodo“, o pagal tris dalykus:
+      <b>ką jis reiškia</b>, <b>kokį klausimą jam užduodame</b> ir <b>ką jis veikia sakinyje</b>.
+      Savarankiškos kalbos dalys gali būti sakinio dalys, nesavarankiškos – tik padeda kitiems žodžiams.</p>
+
+      <div class="rule"><div class="n">1</div><div><b>Pavadina daiktą, požymį, kiekį ar nurodo.</b>
+        <ul class="steps">
+          <li><b>Daiktavardis</b> – kas? kas tai? Pavadina daiktą, gyvūną, žmogų, reiškinį.
+            <span class="why">knyga, šuo, Tomas, laisvė. Turi giminę, skaičių, linksnį.</span></li>
+          <li><b>Būdvardis</b> – koks? kokia? kokie? Nurodo daikto požymį ir dera su daiktavardžiu.
+            <span class="why">gražus namas, graži gėlė, gražūs namai.</span></li>
+          <li><b>Skaitvardis</b> – kiek? kelintas? Nurodo kiekį arba eilę.
+            <span class="why">trys obuoliai (kiekinis), trečias aukštas (kelintinis).</span></li>
+          <li><b>Įvardis</b> – nepavadina, o tik nurodo į daiktą ar asmenį.
+            <span class="why">aš, tu, jis, ji, mes, šis, tas, mano, kas.</span></li>
+        </ul></div></div>
+
+      <div class="rule"><div class="n">2</div><div><b>Veiksmažodis</b> – ką veikia? ką daro? kas vyksta?
+        Turi <b>laiką</b> ir <b>nuosaką</b>. Pagrindinė forma – <b>bendratis</b>: skaityti, eiti, daryti.
+        <table class="tbl">
+          <tr><th>Laikas</th><th>Kada?</th><th>Pavyzdys</th></tr>
+          <tr><td>Esamasis</td><td>dabar</td><td>jis <b>skaito</b></td></tr>
+          <tr><td>Būtasis kartinis</td><td>buvo vieną kartą / jau įvyko</td><td>jis <b>skaitė</b></td></tr>
+          <tr><td>Būtasis dažninis</td><td>buvo ne vieną kartą, kartojosi</td><td>jis <b>skaitydavo</b></td></tr>
+          <tr><td>Būsimasis</td><td>dar bus</td><td>jis <b>skaitys</b></td></tr>
+        </table>
+        <ul class="steps">
+          <li><b>Tiesioginė nuosaka</b> – tikras veiksmas: skaito, skaitė, skaitys.</li>
+          <li><b>Tariamoji nuosaka</b> – noras, sąlyga, galimybė: skaitytų, eičiau, padėčiau.
+            <span class="why">Jei turėčiau laiko, padėčiau tau.</span></li>
+          <li><b>Liepiamoji nuosaka</b> – skatinimas, prašymas, įsakymas: skaityk! eikite! atidaryk!</li>
+        </ul></div></div>
+
+      <div class="rule"><div class="n">3</div><div><b>Veiksmažodžio formos: dalyvis, pusdalyvis, padalyvis.</b>
+        Jas painioja dažniausiai – skirk pagal klausimą ir veikėją.
+        <ul class="steps">
+          <li><b>Dalyvis</b> – koks? ką darantis? ką padaręs? Turi ir veiksmažodžio, ir būdvardžio savybių:
+            dera su daiktavardžiu gimine, skaičiumi, linksniu.
+            <span class="why">skaitantis berniukas, skaitanti mergaitė, perskaityta knyga.</span></li>
+          <li><b>Pusdalyvis</b> – ką darydamas? Šalutinis veiksmas, kurį atlieka <b>tas pats veikėjas</b>
+            kaip ir pagrindinį. Dera gimine ir skaičiumi: skaitydamas, skaitydama, skaitydami, skaitydamos.
+            <span class="why">Grįždamas namo, jis pamatė draugą. (grįžta ir pamatė – tas pats „jis“)</span></li>
+          <li><b>Padalyvis</b> – ką darant? ką padarius? <b>Nekaitomas</b> žodis. Šalutinio veiksmo atlikėjas
+            yra <b>kitas</b> arba visai nenurodytas.
+            <span class="why">Perskaičius knygą, kilo daug klausimų. Grįžtant namo, pradėjo lyti.</span></li>
+        </ul></div></div>
+
+      <div class="rule"><div class="n">4</div><div><b>Nekaitomi ir nesavarankiški žodžiai.</b>
+        <ul class="steps">
+          <li><b>Prieveiksmis</b> – kaip? kada? kur? kiek? Apibūdina veiksmą ar požymį, nekaitomas.
+            <span class="why">greitai bėga, vakar atėjo, čia sėdi, labai gražus.</span></li>
+          <li><b>Prielinksnis</b> – eina prieš daiktavardį ar įvardį ir jungia jį su kitais žodžiais.
+            <span class="why">prie namo, į mokyklą, iš miesto, su draugu, be knygos, per gatvę.</span></li>
+          <li><b>Jungtukas</b> – jungia žodžius arba sakinius.
+            <span class="why">obuoliai ir kriaušės; norėjau, bet negalėjau; žinau, kad ateisi; pasilikau, nes sirgau.</span></li>
+          <li><b>Dalelytė</b> – suteikia sakiniui ar žodžiui atspalvį: klausimą, išskyrimą, sustiprinimą.
+            <span class="why">ar ateisi? tik jis žino; net jis atėjo; juk sakiau.</span></li>
+          <li><b>Jaustukas</b> – reiškia jausmą, nekaitomas, dažnai su šauktuku.
+            <span class="why">oi! ak! valio! ech!</span></li>
+        </ul></div></div>
+
+      <div class="rule"><div class="n">5</div><div><b>Linksniai ir jų klausimai.</b>
+        Daiktavardžiai, būdvardžiai, įvardžiai, skaitvardžiai ir dalyviai kaitomi linksniais – jų yra septyni.
+        <table class="tbl">
+          <tr><th>Linksnis</th><th>Klausimas</th><th>Pavyzdys</th></tr>
+          <tr><td>Vardininkas</td><td>kas?</td><td><b>berniukas</b> skaito</td></tr>
+          <tr><td>Kilmininkas</td><td>ko? kieno?</td><td>berniuko knyga; nėra <b>berniuko</b></td></tr>
+          <tr><td>Naudininkas</td><td>kam?</td><td>padovanojau <b>berniukui</b></td></tr>
+          <tr><td>Galininkas</td><td>ką?</td><td>matau <b>berniuką</b></td></tr>
+          <tr><td>Įnagininkas</td><td>kuo? su kuo?</td><td>žaidžiu su <b>berniuku</b>; rašau pieštuku</td></tr>
+          <tr><td>Vietininkas</td><td>kur? kame?</td><td>knyga guli <b>kuprinėje</b></td></tr>
+          <tr><td>Šauksmininkas</td><td>kreipinys</td><td><b>Tomai</b>, ateik čia! <b>Berniuk</b>, palauk!</td></tr>
+        </table></div></div>
+
+      <div class="alert"><b>⚠️ Dažni spąstai:</b> <b>greitas</b> (koks?) – būdvardis, o <b>greitai</b> (kaip?) – prieveiksmis.
+        <b>Skaitantis</b> berniukas – dalyvis, nes rodo veiksmą, o ne nuolatinį požymį kaip <b>gražus</b>.
+        Ir svarbiausia: tas pats žodis skirtinguose sakiniuose gali būti skirtinga kalbos dalis –
+        visada žiūrėk į sakinį, o ne į žodį vieną.</div>
+
+      <button class="btn" onclick="go('vedamas')">Supratau – einam prie pavyzdžio →</button>
+    </div>
+  </section>
+
+  <!-- ============ 2. VEDAMAS PAVYZDYS ============ -->
+  <section id="vedamas">
+    <div class="card">
+      <h2>Vedamas pavyzdys</h2>
+      <p class="muted">Vienas sakinys – keturi žodžiai po padidinamuoju stiklu. Kiekviename žingsnyje
+      pasirink, kokia tai kalbos dalis ar forma. Suklydus – nieko baisaus, bandyk dar kartą.</p>
+      <div class="formula" id="guided-eq">Vakar skaitydamas knygą Tomas netikėtai sušuko: „Oi, kaip įdomu!“</div>
+      <ol class="steps" id="guided-done"></ol>
+      <p class="question" id="guided-q"></p>
+      <div class="options" id="guided-options"></div>
+      <div class="feedback" id="guided-feedback"></div>
+      <div id="guided-end"></div>
+    </div>
+  </section>
+
+  <!-- ============ 3. PRAKTIKA ============ -->
+  <section id="praktika">
+    <div class="bar"><i id="practice-bar" style="width:0%"></i></div>
+    <div class="card" id="practice-card"></div>
+  </section>
+
+  <!-- ============ 4. PATIKRINIMAS ============ -->
+  <section id="patikrinimas">
+    <div class="bar"><i id="check-bar" style="width:0%"></i></div>
+    <div class="card" id="check-card"></div>
+  </section>
+
+  <footer>
+    Pažanga saugoma šiame įrenginyje. <button class="reset" onclick="resetAll()">Ištrinti pažangą</button>
+  </footer>
+</div>
+
+<script>
+"use strict";
+/* ---------- Duomenys: kalbos dalys pagal mokyklinę programą ---------- */
+const PRACTICE = [
+ {tag:"Daiktavardis", q:"Kuris žodis yra daiktavardis?",
+  options:["gražus","knyga","skaito","greitai"], answer:1,
+  hint:"Daiktavardis atsako į klausimą „kas tai?“ ir pavadina daiktą.",
+  steps:["„Knyga“ pavadina daiktą – kas tai? knyga.",
+         "Tai daiktavardis: turi giminę, skaičių ir linksnį."],
+  why:"„Gražus“ – būdvardis (koks?), „skaito“ – veiksmažodis (ką veikia?), „greitai“ – prieveiksmis (kaip?)."},
+ {tag:"Būdvardis", q:"Sakinys: „Mažas šuo greitai bėga.“ Kuris žodis yra būdvardis?",
+  options:["šuo","greitai","mažas","bėga"], answer:2,
+  hint:"Būdvardis nurodo daikto požymį ir atsako į klausimą „koks?“.",
+  steps:["Koks šuo? – mažas. Tai daikto požymis.",
+         "„Mažas“ dera su daiktavardžiu „šuo“ – tai būdvardis."],
+  why:"„Šuo“ – daiktavardis (kas?), „greitai“ – prieveiksmis (kaip bėga?), „bėga“ – veiksmažodis (ką veikia?)."},
+ {tag:"Skaitvardis", q:"Sakinys: „Ant stalo guli trys obuoliai.“ Kuris žodis yra skaitvardis?",
+  options:["ant","stalo","obuoliai","trys"], answer:3,
+  hint:"Skaitvardis atsako į klausimą „kiek?“ arba „kelintas?“.",
+  steps:["Kiek obuolių? – trys. Nurodomas kiekis.",
+         "„Trys“ – kiekinis skaitvardis."],
+  why:"„Ant“ – prielinksnis, „stalo“ ir „obuoliai“ – daiktavardžiai."},
+ {tag:"Įvardis", q:"Sakinys: „Aš rytoj eisiu į mokyklą.“ Kuris žodis yra įvardis?",
+  options:["rytoj","aš","eisiu","mokyklą"], answer:1,
+  hint:"Įvardis nepavadina žmogaus ar daikto, o tik į jį nurodo.",
+  steps:["„Aš“ nepavadina žmogaus vardu – tik nurodo į kalbėtoją.",
+         "Tai asmeninis įvardis."],
+  why:"„Rytoj“ – prieveiksmis (kada?), „eisiu“ – veiksmažodis (ką veiksiu?), „mokyklą“ – daiktavardis (į ką?)."},
+ {tag:"Veiksmažodžio laikas", q:"Sakinys: „Rytoj mes važiuosime prie jūros.“ Koks veiksmažodžio „važiuosime“ laikas?",
+  options:["Esamasis","Būtasis kartinis","Būtasis dažninis","Būsimasis"], answer:3,
+  hint:"Atkreipk dėmesį į žodį „rytoj“ – veiksmas dar tik bus.",
+  steps:["Veiksmas vyks ateityje: rytoj važiuosime.",
+         "Tai būsimasis laikas."],
+  why:"Esamasis būtų „važiuojame“ (dabar), būtasis kartinis – „važiavome“ (jau buvo), būtasis dažninis – „važiuodavome“ (kartodavosi)."},
+ {tag:"Nuosaka", q:"Sakinys: „Jei turėčiau laiko, padėčiau tau.“ Kokia veiksmažodžių „turėčiau“, „padėčiau“ nuosaka?",
+  options:["Tiesioginė","Tariamoji","Liepiamoji","Tai bendratis"], answer:1,
+  hint:"Veiksmas nėra tikras – jis priklauso nuo sąlygos „jei…“. Tokios formos baigiasi -čiau, -tum, -tų.",
+  steps:["Veiksmas galimas tik esant sąlygai: jei turėčiau – padėčiau.",
+         "Tai tariamoji nuosaka."],
+  why:"Tiesioginė nuosaka būtų „turiu, padedu“ (tikras veiksmas), liepiamoji – „padėk!“ (skatinimas). Bendratis yra „turėti, padėti“."},
+ {tag:"Dalyvis", q:"Sakinys: „Skaitantis berniukas sėdi prie lango.“ Kokia žodžio „skaitantis“ forma?",
+  options:["Pusdalyvis","Padalyvis","Dalyvis","Būdvardis"], answer:2,
+  hint:"Užduok klausimą: koks berniukas? ką darantis? Žodis dera su daiktavardžiu kaip būdvardis, bet rodo veiksmą.",
+  steps:["Koks berniukas? Ką darantis? – skaitantis. Rodomas veiksmas, o ne nuolatinis požymis.",
+         "Žodis dera su daiktavardžiu gimine, skaičiumi ir linksniu – tai dalyvis."],
+  why:"Pusdalyvis būtų „skaitydamas“ (ką darydamas?), padalyvis – „skaitant“ (ką darant?). Būdvardis rodytų požymį, pvz. „gražus“, o čia rodomas veiksmas."},
+ {tag:"Padalyvis", q:"Sakinys: „Perskaičius knygą, kilo daug klausimų.“ Kokia žodžio „perskaičius“ forma?",
+  options:["Dalyvis","Pusdalyvis","Prieveiksmis","Padalyvis"], answer:3,
+  hint:"Ką padarius kilo klausimų? Žodis nekaitomas, o šalutinio veiksmo atlikėjas nenurodytas.",
+  steps:["Ką padarius? – perskaičius. Žodis nekaitomas, su niekuo nederinamas.",
+         "Šalutinio veiksmo atlikėjas kitas arba nenurodytas – tai padalyvis."],
+  why:"Pusdalyvis būtų „skaitydamas“ ir reikalautų to paties veikėjo kaip pagrindinis veiksmas. Dalyvis derėtų su daiktavardžiu, pvz. „perskaitęs berniukas“. Prieveiksmis apibūdintų veiksmą, pvz. „greitai kilo“."},
+ {tag:"Prielinksnis", q:"Sakinys: „Knyga guli ant stalo, bet aš jos nerandu.“ Kuris žodis yra prielinksnis?",
+  options:["bet","aš","ant","jos"], answer:2,
+  hint:"Prielinksnis eina prieš daiktavardį ar įvardį ir jungia jį su kitais žodžiais: guli ant ko?",
+  steps:["„Ant stalo“ – žodis „ant“ eina prieš daiktavardį ir jungia jį su veiksmažodžiu „guli“.",
+         "Tai prielinksnis."],
+  why:"„Bet“ – jungtukas (jungia sakinio dalis), „aš“ ir „jos“ – įvardžiai."},
+ {tag:"Linksnis · naudininkas", q:"Sakinys: „Aš padovanojau knygą draugui.“ Koks žodžio „draugui“ linksnis?",
+  options:["Vardininkas","Kilmininkas","Naudininkas","Galininkas"], answer:2,
+  hint:"Užduok klausimą: padovanojau kam?",
+  steps:["Padovanojau kam? – draugui.",
+         "Klausimas „kam?“ – tai naudininkas."],
+  why:"Vardininkas atsako į „kas?“ (draugas), kilmininkas – į „ko? kieno?“ (draugo), galininkas – į „ką?“ (draugą; sakinyje galininkas yra „knygą“)."}
+];
+
+const CHECK = [
+ {tag:"Jungtukas", q:"Sakinys: „Norėjau eiti į lauką, bet pradėjo lyti.“ Kuris žodis yra jungtukas?",
+  options:["norėjau","eiti","bet","lyti"], answer:2,
+  steps:["„Bet“ jungia du sakinius: „Norėjau eiti į lauką“ ir „pradėjo lyti“.",
+         "Žodis, jungiantis sakinius, – jungtukas."]},
+ {tag:"Jaustukas", q:"Sakinys: „Valio, mūsų komanda laimėjo!“ Kuris žodis yra jaustukas?",
+  options:["mūsų","komanda","laimėjo","valio"], answer:3,
+  steps:["„Valio“ reiškia džiaugsmą ir yra nekaitomas.",
+         "Jausmą reiškiantis žodis – jaustukas."]},
+ {tag:"Dalelytė", q:"Sakinys: „Tik jis žino atsakymą.“ Kuris žodis yra dalelytė?",
+  options:["tik","jis","žino","atsakymą"], answer:0,
+  steps:["„Tik“ išskiria žodį „jis“ ir suteikia sakiniui atspalvį: niekas kitas, tik jis.",
+         "Tai išskiriamoji dalelytė."]},
+ {tag:"Prieveiksmis", q:"Sakinys: „Maža mergaitė dainuoja gražiai.“ Kuris žodis yra prieveiksmis?",
+  options:["maža","mergaitė","dainuoja","gražiai"], answer:3,
+  steps:["Kaip dainuoja? – gražiai. Apibūdinamas veiksmas, žodis nekaitomas.",
+         "Tai prieveiksmis. „Maža“ – būdvardis (kokia mergaitė?)."]},
+ {tag:"Linksnis · šauksmininkas", q:"Sakinys: „Tomai, ar ateisi rytoj?“ Koks žodžio „Tomai“ linksnis?",
+  options:["Vardininkas","Šauksmininkas","Galininkas","Vietininkas"], answer:1,
+  steps:["„Tomai“ – kreipinys: kreipiamės į Tomą.",
+         "Kreipinio linksnis – šauksmininkas."]}
+];
+
+const GUIDED = [
+ {q:"1 žingsnis. Sakinys: „Vakar skaitydamas knygą Tomas netikėtai sušuko: „Oi, kaip įdomu!““. Kokia žodžio „skaitydamas“ forma?",
+  options:["Dalyvis","Pusdalyvis","Padalyvis"],
+  answer:1, line:"skaitydamas – pusdalyvis (ką darydamas? Tomas skaito ir sušunka – tas pats veikėjas)",
+  ok:"Taip – ką darydamas sušuko? Skaitydamas. Veikėjas tas pats (Tomas), todėl tai pusdalyvis.",
+  no:"Užduok klausimą: ką darydamas Tomas sušuko? Ir patikrink veikėją – skaito ir šunka tas pats Tomas."},
+ {q:"2 žingsnis. Kokia kalbos dalis yra žodis „vakar“?",
+  options:["Daiktavardis","Dalelytė","Prieveiksmis"],
+  answer:2, line:"vakar – prieveiksmis (kada? nekaitomas žodis)",
+  ok:"Taip – „vakar“ atsako į klausimą „kada?“ ir apibūdina veiksmą. Tai prieveiksmis.",
+  no:"Kada sušuko? – vakar. Žodis apibūdina veiksmą ir nekaitomas."},
+ {q:"3 žingsnis. Koks žodžio „knygą“ linksnis?",
+  options:["Vardininkas","Galininkas","Kilmininkas"],
+  answer:1, line:"knygą – galininkas (skaitydamas ką?)",
+  ok:"Taip – skaitydamas ką? Knygą. Klausimas „ką?“ – galininkas.",
+  no:"Užduok klausimą nuo veiksmo: skaitydamas ką?"},
+ {q:"4 žingsnis. Kokia kalbos dalis yra žodis „oi“?",
+  options:["Jaustukas","Jungtukas","Prielinksnis"],
+  answer:0, line:"oi – jaustukas (reiškia nustebimą)",
+  ok:"Taip – „oi“ reiškia nustebimo jausmą ir nekaitomas. Tai jaustukas.",
+  no:"Žodis nieko nejungia ir nieko nepavadina – jis reiškia jausmą."}
+];
+
+/* ---------- Būsena / localStorage ---------- */
+const KEY = "korepetitorius-kalbos-dalys-v1";
+let state = {guidedDone:false, practice:null, check:null};
+try { const s = localStorage.getItem(KEY); if (s) state = Object.assign(state, JSON.parse(s)); } catch(e){}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} renderStatus(); }
+function resetAll(){ state = {guidedDone:false, practice:null, check:null}; save(); location.reload(); }
+
+function renderStatus(){
+  const el = document.getElementById("status");
+  const g = state.guidedDone ? '<span class="chip done">Pavyzdys <b>✓ įveiktas</b></span>'
+                             : '<span class="chip">Pavyzdys <b>dar neįveiktas</b></span>';
+  const p = state.practice ? '<span class="chip '+(state.practice.done?"done":"")+'">Praktika <b>'+
+              state.practice.firstTry+'/'+PRACTICE.length+' iš pirmo karto</b></span>'
+                           : '<span class="chip">Praktika <b>nepradėta</b></span>';
+  const c = state.check ? '<span class="chip '+(state.check.passed?"done":"")+'">Patikrinimas <b>'+
+              state.check.score+'/5 '+(state.check.passed?"✓ išlaikyta":"– dar neišlaikyta")+'</b></span>'
+                        : '<span class="chip">Patikrinimas <b>nepradėtas</b></span>';
+  el.innerHTML = g + p + c;
+}
+
+/* ---------- Navigacija ---------- */
+function go(id){
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("active", s.id === id));
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("active", b.dataset.sec === id));
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+document.querySelectorAll("#nav button").forEach(b => b.addEventListener("click", () => go(b.dataset.sec)));
+
+/* ---------- Vedamas pavyzdys ---------- */
+let gStep = 0;
+function renderGuided(){
+  const doneEl = document.getElementById("guided-done");
+  const qEl = document.getElementById("guided-q");
+  const optEl = document.getElementById("guided-options");
+  const fb = document.getElementById("guided-feedback");
+  const end = document.getElementById("guided-end");
+  fb.className = "feedback"; fb.innerHTML = "";
+  doneEl.innerHTML = GUIDED.slice(0, gStep).map((s,i) =>
+    '<li class="'+(i===GUIDED.length-1?"final":"")+'">'+s.line+'</li>').join("");
+  if (gStep >= GUIDED.length){
+    qEl.textContent = "";
+    optEl.innerHTML = "";
+    end.innerHTML = '<div class="feedback show good"><b>🎉 Sakinys išnagrinėtas.</b> ' +
+      'Keturi žodžiai – keturios skirtingos formos: pusdalyvis, prieveiksmis, galininkas, jaustukas.</div>' +
+      '<button class="btn" onclick="go(\'praktika\')">Dabar praktika: 10 uždavinių →</button>';
+    if (!state.guidedDone){ state.guidedDone = true; save(); }
+    return;
+  }
+  end.innerHTML = "";
+  const s = GUIDED[gStep];
+  qEl.textContent = s.q;
+  optEl.innerHTML = "";
+  s.options.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.textContent = opt;
+    b.onclick = () => {
+      if (i === s.answer){
+        b.classList.add("correct");
+        optEl.querySelectorAll("button").forEach(x => x.disabled = true);
+        fb.className = "feedback show good";
+        fb.innerHTML = "<b>" + s.ok + "</b><br><button class='btn' onclick='gStep++;renderGuided()'>Kitas žingsnis →</button>";
+      } else {
+        b.classList.add("wrong"); b.disabled = true;
+        fb.className = "feedback show hint";
+        fb.innerHTML = "<b>Ne visai.</b> " + s.no + " Bandyk dar kartą.";
+      }
+    };
+    optEl.appendChild(b);
+  });
+}
+
+/* ---------- Praktika ---------- */
+let pIdx = 0, pFirstTry = 0, pAttempts = 0;
+function startPractice(){ pIdx = 0; pFirstTry = 0; renderPractice(); }
+function renderPractice(){
+  const card = document.getElementById("practice-card");
+  document.getElementById("practice-bar").style.width = (pIdx / PRACTICE.length * 100) + "%";
+  if (pIdx >= PRACTICE.length){
+    document.getElementById("practice-bar").style.width = "100%";
+    state.practice = {done:true, firstTry:pFirstTry}; save();
+    card.innerHTML = '<div class="center"><h2>Praktika baigta</h2>' +
+      '<div class="result-score '+(pFirstTry>=7?"pass":"fail")+'">'+pFirstTry+'/'+PRACTICE.length+'</div>' +
+      '<p class="muted">tiek uždavinių išsprendei iš pirmo bandymo.</p>' +
+      (pFirstTry>=7 ? '<p>Stipru. Eik į patikrinimą – ten be užuominų, kaip egzamine.</p>'
+                    : '<p>Peržiūrėk teoriją ir pabandyk praktiką dar kartą – klaidos čia yra mokymosi dalis.</p>') +
+      '<button class="btn" onclick="go(\'patikrinimas\')">Patikrinimas →</button> ' +
+      '<button class="btn secondary" onclick="startPractice()">Kartoti praktiką</button></div>';
+    return;
+  }
+  pAttempts = 0;
+  const item = PRACTICE[pIdx];
+  card.innerHTML =
+    '<div class="qhead"><span>Uždavinys '+(pIdx+1)+' / '+PRACTICE.length+'</span>' +
+    '<span class="tag">'+item.tag+'</span></div>' +
+    '<p class="question">'+item.q+'</p><div class="options" id="p-options"></div>' +
+    '<div class="feedback" id="p-feedback"></div>';
+  const optEl = document.getElementById("p-options");
+  const fb = document.getElementById("p-feedback");
+  item.options.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.textContent = opt;
+    b.onclick = () => {
+      if (i === item.answer){
+        if (pAttempts === 0) pFirstTry++;
+        b.classList.add("correct");
+        optEl.querySelectorAll("button").forEach(x => x.disabled = true);
+        fb.className = "feedback show good";
+        fb.innerHTML = "<b>✓ Teisingai"+(pAttempts?" – iš antro bandymo":"")+".</b>" +
+          stepsHtml(item.steps) + '<div class="why-not">'+item.why+'</div>' +
+          '<button class="btn" onclick="pIdx++;renderPractice()">Kitas uždavinys →</button>';
+      } else {
+        pAttempts++;
+        b.classList.add("wrong"); b.disabled = true;
+        if (pAttempts === 1){
+          fb.className = "feedback show hint";
+          fb.innerHTML = "<b>💡 Užuomina:</b> " + item.hint + "<br>Bandyk dar kartą.";
+        } else {
+          optEl.querySelectorAll("button").forEach(x => x.disabled = true);
+          optEl.children[item.answer].classList.add("correct");
+          fb.className = "feedback show bad";
+          fb.innerHTML = "<b>Teisingas atsakymas: " + item.options[item.answer] + "</b>" +
+            stepsHtml(item.steps) + '<div class="why-not">'+item.why+'</div>' +
+            '<button class="btn" onclick="pIdx++;renderPractice()">Supratau, toliau →</button>';
+        }
+      }
+    };
+    optEl.appendChild(b);
+  });
+}
+function stepsHtml(steps){
+  return '<ol class="steps">' + steps.map((s,i) =>
+    '<li class="'+(i===steps.length-1?"final":"")+'">'+s+'</li>').join("") + '</ol>';
+}
+
+/* ---------- Patikrinimas ---------- */
+let cIdx = 0, cAnswers = [];
+function startCheck(){ cIdx = 0; cAnswers = []; renderCheck(); }
+function renderCheck(){
+  const card = document.getElementById("check-card");
+  document.getElementById("check-bar").style.width = (cIdx / CHECK.length * 100) + "%";
+  if (cIdx === 0 && cAnswers.length === 0 && !card.dataset.started){
+    card.innerHTML = '<h2>Patikrinimas</h2><p>5 klausimai, be užuominų – kaip egzamine. ' +
+      'Išlaikyta, jei teisingi bent <b>4 iš 5</b>. Atsakymus ir paaiškinimus pamatysi pabaigoje.</p>' +
+      '<button class="btn" onclick="document.getElementById(\'check-card\').dataset.started=1;renderCheck()">Pradėti</button>';
+    return;
+  }
+  if (cIdx >= CHECK.length){
+    document.getElementById("check-bar").style.width = "100%";
+    const score = CHECK.reduce((n,item,i) => n + (cAnswers[i] === item.answer ? 1 : 0), 0);
+    const passed = score >= 4;
+    state.check = {score:score, passed:passed}; save();
+    const weak = CHECK.filter((item,i) => cAnswers[i] !== item.answer);
+    let html = '<div class="center"><h2>Rezultatas</h2>' +
+      '<div class="result-score '+(passed?"pass":"fail")+'">'+score+'/5</div>' +
+      '<p>'+(passed ? '🎉 <b>Skyrius išlaikytas.</b> Kalbos dalis ir linksnius valdai.'
+                    : 'Dar neišlaikyta – reikia bent 4. Tai normalu: peržiūrėk klaidas žemiau, pakartok praktiką ir bandyk vėl.')+'</p></div>';
+    if (weak.length){
+      html += '<h3>Silpnos vietos – į jas atkreipk dėmesį</h3><ul class="weak">' +
+        weak.map(item => '<li><b>'+item.tag+'</b></li>').join("") + '</ul>';
+    }
+    html += '<h3>Klausimų apžvalga</h3>' + CHECK.map((item,i) => {
+      const ok = cAnswers[i] === item.answer;
+      return '<div class="feedback show '+(ok?"good":"bad")+'" style="margin-bottom:10px">' +
+        '<b>'+(ok?"✓":"✗")+' '+item.q+'</b><br>Tavo atsakymas: '+item.options[cAnswers[i]] +
+        (ok ? '' : '<br>Teisingas: <b>'+item.options[item.answer]+'</b>') +
+        stepsHtml(item.steps) + '</div>';
+    }).join("");
+    html += '<button class="btn secondary" onclick="delete document.getElementById(\'check-card\').dataset.started;startCheck()">Bandyt iš naujo</button>';
+    card.innerHTML = html;
+    return;
+  }
+  const item = CHECK[cIdx];
+  card.innerHTML =
+    '<div class="qhead"><span>Klausimas '+(cIdx+1)+' / '+CHECK.length+'</span>' +
+    '<span class="tag">'+item.tag+'</span></div>' +
+    '<p class="question">'+item.q+'</p><div class="options" id="c-options"></div>';
+  const optEl = document.getElementById("c-options");
+  item.options.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.textContent = opt;
+    b.onclick = () => { cAnswers[cIdx] = i; cIdx++; renderCheck(); };
+    optEl.appendChild(b);
+  });
+}
+
+/* ---------- Startas ---------- */
+renderStatus();
+renderGuided();
+renderPractice();
+renderCheck();
+</script>
+</body>
+</html>
